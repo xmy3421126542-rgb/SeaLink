@@ -1,3 +1,5 @@
+你可以让 AI 帮忙安装 SeaLink，也可以自己打开 SeaLink 安装器，选择 PCL 或 HMCL 启动器里的游戏版本手动安装。
+
 # SeaLink 1.2.1 · 公开测试版
 
 [English](README.md) · [版本清单](docs/compatibility.md) · [AI 接入](docs/ai-clients.md) · [Token 实测](docs/tokens.md)
