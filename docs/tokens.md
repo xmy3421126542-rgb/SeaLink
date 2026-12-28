@@ -41,8 +41,8 @@ These counts measure one compact `tools/list` result including names, descriptio
 
 | 模式 / Mode | o200k_base | cl100k_base |
 | --- | ---: | ---: |
-| 只读 / Read only | 144 · 中 Medium | 141 · 中 Medium |
-| 读取与控制 / Read and control | 285 · 高 High | 278 · 高 High |
+| 只读 / Read only | 422 · 高 High | 413 · 高 High |
+| 读取与控制 / Read and control | 599 · 高 High | 586 · 高 High |
 
 ## 复现 / Reproduce
 

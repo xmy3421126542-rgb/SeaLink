@@ -1,3 +1,6 @@
+> **Tools 1.3.0 Beta**　使用本地交付的 1.1 Beta 安装器或新版六脚本工具包。[批量施工与区域检查](batch.md)通过 `sealink_batch` 调用。下文的 1.2.1 下载指引适用于旧版。
+> For the local beta, use the bundled Setup 1.1 or the six-script Tools 1.3.0-beta package. See [batch operations](batch.md). The public 1.2.1 links are historical.
+
 # 用 AI 客户端连接 SeaLink / Connecting AI clients
 
 SeaLink 使用本机 Node.js 18+ 进程。支持本地 MCP 标准输入输出（stdio）的宿主可直接启动它。只允许填写远程 URL 的网页聊天窗口无法直接运行本例。如果宿主能处理 DeepSeek 的函数调用，可使用下方的本机适配器。

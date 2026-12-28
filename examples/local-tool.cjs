@@ -2,7 +2,8 @@
 // Offline adapter for one DeepSeek Chat Completions tool_calls item on stdin.
 // The local host chooses flags and SEALINK_HOME. Model output is never a command line.
 const client = require('../SeaLink/main.cjs')
-const { operate, readTool, controlTool } = require('../SeaLink/mcp.cjs')
+const { operate, readTool, controlTool, batchTool } = require('../SeaLink/mcp.cjs')
+const { runBatch } = require('../SeaLink/batch.cjs')
 const schemas = require('./deepseek-tools.json')
 const args = process.argv.slice(2)
 const allowControl = args.includes('--allow-control')
@@ -41,6 +42,7 @@ async function readCall() {
 async function execute(call) {
   const fn = call.function
   requireValid(keysOnly(fn, ['name', 'arguments']) && typeof fn.arguments === 'string')
+  if (fn.name === 'sealink_batch') return runBatch(client,parse(fn.arguments),{control:allowControl})
   const read = fn.name === readTool.name
   requireValid(read || (allowControl && fn.name === controlTool.name), 'Tool unavailable in this mode.')
   const input = parse(fn.arguments)
@@ -55,7 +57,9 @@ async function main() {
     new Set(args).size === args.length, 'Usage: node examples/local-tool.cjs [--tools] [--allow-control]')
   if (args.includes('--tools')) {
     const allowed = allowControl ? [readTool.name, controlTool.name] : [readTool.name]
-    return console.log(JSON.stringify(schemas.filter(t => allowed.includes(t.function.name))))
+    const batch = batchTool(allowControl)
+    const extra = {type:'function',function:{name:batch.name,description:batch.description,parameters:batch.inputSchema}}
+    return console.log(JSON.stringify([...schemas.filter(t => allowed.includes(t.function.name)),extra]))
   }
   const call = await readCall()
   let result

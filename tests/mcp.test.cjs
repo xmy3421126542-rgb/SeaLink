@@ -128,7 +128,9 @@ for (const version of [...legacy, '2000-01-01']) {
     await init(version)
     assert.deepEqual((await rpc('ping')).result, {})
     const { tools } = (await rpc('tools/list')).result
-    assert.deepEqual(tools.map(t => t.name), [read])
+    assert.deepEqual(tools.map(t => t.name), [read,'sealink_batch'])
+    assert.deepEqual(tools[1].inputSchema.properties.op.enum, ['preview','inspect','progress'])
+    assert.equal(tools[1].annotations.readOnlyHint,true)
     assert.equal(tools[0].annotations.readOnlyHint, true)
     assert.equal(tools[0].inputSchema.additionalProperties, false)
     const status = (await call(read, { op: 'status', fields: 'z,x' })).result
@@ -193,7 +195,8 @@ isolated('explicit startup opt-in, game consent, menu, revocation and stop', ['-
   async ({ init, rpc, call, mock, beat, file, noRequest }) => {
     await init()
     const tools = (await rpc('tools/list')).result.tools
-    assert.deepEqual(tools.map(t => t.name), [read, control])
+    assert.deepEqual(tools.map(t => t.name), [read, control, 'sealink_batch'])
+    assert.equal(tools[2].annotations.readOnlyHint,false)
     assert.equal(tools[1].annotations.readOnlyHint, false)
     const slot = { op: 'slot', args: [3] }
     const enabled = { control: true, ready: true }
@@ -254,6 +257,83 @@ isolated('cancellation suppresses responses to a published call', [], async ({ i
   await wait(150)
   assert.deepEqual((await rpc('ping')).result, {})
 })
+
+const bulk = 'sealink_batch'
+const sample = {op:'build',blocks:[[1,60,1,'minecraft:stone']]}
+const grant = {control:true,ready:true,mode:'creative'}
+isolated('inspection works without a grant and MCP read-only rejects every write path', [],
+  async ({init,call,beat,consume,save,noRequest}) => {
+    await init()
+    beat(grant)
+    for (const input of [sample,{op:'blueprint',file:'plan.nbt',origin:[0,0,0]}]) {
+      assert.equal((await call(bulk,input)).result.isError,true)
+      noRequest()
+    }
+    beat({control:false})
+    const check = call(bulk,{op:'inspect',from:[0,60,0],to:[1,60,0]})
+    for(let i=0;i<2;i++){
+      const q=await consume()
+      assert.equal(q.op,'read')
+      assert.deepEqual(q.args,[i,60,0])
+      save('reply',{id:q.id,ok:true,state:'Block{minecraft:stone}'})
+    }
+    assert.deepEqual(JSON.parse((await check).result.content[0].text),{ok:true,total:2,counts:{'minecraft:stone':2}})
+  })
+
+isolated('batch stops on grant or dimension changes, never reissues a block', ['--allow-control'],
+  async ({init,call,beat,consume,save,noRequest,player}) => {
+    await init()
+    for(const change of [{session:randomUUID()},{dimension:'minecraft:the_nether'},{control:false},{menu:true}]){
+      beat(grant)
+      const running=call(bulk,sample)
+      const q=await consume()
+      assert.equal(q.op,'read')
+      beat({...grant,...change})
+      save('reply',{id:q.id,ok:true,state:'Block{minecraft:air}'})
+      const result=(await running).result
+      assert.equal(result.isError,true)
+      assert.equal(JSON.parse(result.content[0].text).placed,0)
+      assert(!result.content[0].text.includes(player.session))
+      noRequest()
+    }
+  })
+
+isolated('batch MCP progress, preflight, build and independent readback', ['--allow-control'],
+  async ({init,send,receive,beat,consume,save,call}) => {
+    await init()
+    beat(grant)
+    send('tools/call',{name:bulk,arguments:sample,_meta:{progressToken:'tracking'}},93)
+    const start=await receive()
+    assert.equal(start.method,'notifications/progress')
+    assert.equal(start.params.progressToken,'tracking')
+    for(const [op,state] of [['read','Block{minecraft:air}'],['build'],['read','Block{minecraft:stone}']]){
+      const q=await consume()
+      assert.equal(q.op,op)
+      save('reply',{id:q.id,ok:true,state})
+    }
+    const end=await receive()
+    assert.equal(end.params.progress,end.params.total)
+    const final=await receive()
+    assert.equal(final.id,93)
+    assert.deepEqual(JSON.parse(final.result.content[0].text),{ok:true,total:1,placed:1,skipped:0,verified:1,failed:0})
+    const progress=JSON.parse((await call(bulk,{op:'progress'})).result.content[0].text)
+    assert.equal(progress.phase,'done')
+    assert(!progress.active)
+  })
+
+isolated('cancelled batch releases its lock and sends no further writes', ['--allow-control'],
+  async ({init,send,beat,consume,save,rpc,file,noRequest}) => {
+    await init()
+    beat(grant)
+    send('tools/call',{name:bulk,arguments:sample},94)
+    const q=await consume()
+    send('notifications/cancelled',{requestId:94})
+    assert.deepEqual((await rpc('ping')).result,{})
+    save('reply',{id:q.id,ok:true,state:'Block{minecraft:air}'})
+    for(let i=0;i<100 && fs.existsSync(file('batch.lock'));i++)await wait(10)
+    assert(!fs.existsSync(file('batch.lock')))
+    noRequest()
+  })
 
 test('reject malformed startup flags', () => {
   for (const args of [['--allow-control=true'], ['--home'], ['--home', '--allow-control'], ['--allow-control', '--allow-control']]) {

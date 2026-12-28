@@ -1,5 +1,5 @@
 'use strict'
-// SeaLink 1.2.1. Local files only, Node.js 18+, no external packages.
+// SeaLink Tools 1.3.0-beta. Local files only, Node.js 18+, no external packages.
 const fs = require('node:fs')
 const path = require('node:path')
 const { randomBytes } = require('node:crypto')
@@ -18,7 +18,7 @@ const repair = '绑定文件异常。请退出游戏，备份并移走 SeaLink �
 const pending = '已有待处理的请求，请稍后再试。 Another request is pending.'
 const tooLarge = '请求超过 2048 字节。 Request exceeds 2048 bytes.'
 const help = [
-  'SeaLink 1.2.1  |  node main.cjs [选项 / options] [命令 / command] [args...]',
+  'SeaLink Tools 1.3.0-beta  |  node main.cjs [选项 / options] [命令 / command] [args...]',
   '  --home DIR        SeaLink 根目录 / SeaLink folder (overrides SEALINK_HOME)',
   '  --compact         单行 JSON / single-line JSON',
   '  --fields x,y,z    只选状态字段 / select status or ping fields, compact output',
@@ -31,6 +31,8 @@ const help = [
   '授权 / Ctrl+F9   look YAW PITCH (±360, ±90)   slot N (1..9)',
   '                 move forward|back|left|right|jump TICKS (1..20)',
   '                 place X Y Z   build X Y Z minecraft:BLOCK (创造 / creative OP)',
+  '批量 / batch     batch JSON   |   inspect X1 Y1 Z1 X2 Y2 Z2   |   progress',
+  '蓝图 / plan      preview FILE X Y Z   |   blueprint FILE X Y Z  (SeaLink/blueprints)',
   '',
   '可选字段 / fields  ' + [...fields].join(','),
   '游戏版本 / game    node main.cjs status --fields minecraft,loader,loaderVersion',
@@ -133,6 +135,13 @@ function make(dir = path.resolve(process.env.SEALINK_HOME || __dirname, 'link'))
     }
   }
 
+  // An open Windows file may temporarily prevent the game's atomic replacement.
+  // Poll metadata, not the old JSON contents, and still check the request ID.
+  function replyStamp() {
+    const st = fs.statSync(file('reply.json'), { throwIfNoEntry:false, bigint:true })
+    return st ? [st.ino,st.mtimeNs,st.size].join('/') : ''
+  }
+
   function heartbeat() {
     const expected = owner()
     const s = readJson('status')
@@ -184,15 +193,27 @@ function make(dir = path.resolve(process.env.SEALINK_HOME || __dirname, 'link'))
     return { paused: false }
   }
 
-  async function send(op, ...args) {
+  function send(op, ...args) { return exchange(null, op, args) }
+
+  // Pin every request, including reads, to the same player session and dimension.
+  // Never refresh a long-running builder into a new world or a later grant.
+  function pin() {
+    const { session, dimension } = state()
+    return { send: (op, ...args) => exchange({ session, dimension }, op, args) }
+  }
+
+  async function exchange(pinned, op, args) {
     validate(op, args)
     if (op === 'status') return status()
     check(readOps.has(op) || controlOps.has(op), '请直接使用 pause() 或 resume()。 Call pause() or resume() directly.')
     const s = state()
+    if (pinned) check(s.session === pinned.session && s.dimension === pinned.dimension, 'World or authorization changed.')
+    if (!pinned && controlOps.has(op)) check(!fs.existsSync(file('batch.lock')), 'Local batch active.')
     check(op === 'ping' || op === 'stop' || (!s.paused && !fs.existsSync(marker)), 'SeaLink 已暂停。 Link paused.')
     if (controlOps.has(op)) {
       check(!fs.existsSync(revoke), '当前为只读模式，等待游戏确认撤销授权。 Read-only. Revocation pending.')
       check(s.control === true, '当前为只读模式。请由玩家在游戏内授权。 Read-only. Press Ctrl+F9 in-world to allow control (macOS Cmd+F9).')
+      if (pinned) check(s.ready === true && !s.menu && s.mode === 'creative', 'Batch requires creative mode and active control.')
     }
     const id = randomBytes(12).toString('hex')
     const body = JSON.stringify({ id, protocol, session: s.session, dimension: s.dimension, time: Date.now(), op, args })
@@ -207,11 +228,12 @@ function make(dir = path.resolve(process.env.SEALINK_HOME || __dirname, 'link'))
     try {
       // One request slot. Only publish complete JSON, then wait for a matching reply.
       check(!fs.existsSync(request), pending)
+      const previous = replyStamp()
       fs.writeFileSync(temp, body, { flag: 'wx' })
       fs.renameSync(temp, request)
       const until = Date.now() + 4000
       while (Date.now() < until) {
-        const reply = readJson('reply')
+        const reply = replyStamp() !== previous || until-Date.now()<3200 ? readJson('reply') : null
         if (reply?.id === id) {
           if (reply.ok !== true) {
             const reason = reply.reason
@@ -240,7 +262,7 @@ function make(dir = path.resolve(process.env.SEALINK_HOME || __dirname, 'link'))
       }
     }
   }
-  return { state, status, send, pause, resume }
+  return { state, status, send, pause, resume, pin, home: path.resolve(dir, '..') }
 }
 
 function parse(argv) {
@@ -279,7 +301,20 @@ async function main(argv) {
   if (showHelp) return console.log(help)
   const client = make(home ? path.resolve(home, 'link') : undefined)
   let result
-  if (op === 'pause' || op === 'resume') {
+  if (['batch','inspect','progress','preview','blueprint'].includes(op)) {
+    const { parseCommand, runBatch } = require('./batch.cjs')
+    const abort = new AbortController()
+    const cancel = () => abort.abort()
+    process.once('SIGINT', cancel)
+    process.once('SIGTERM', cancel)
+    try {
+      result = await runBatch(client, parseCommand(op, args), { control: true, signal: abort.signal })
+      if (!result.ok) process.exitCode = 2
+    } finally {
+      process.removeListener('SIGINT', cancel)
+      process.removeListener('SIGTERM', cancel)
+    }
+  } else if (op === 'pause' || op === 'resume') {
     validate(op, args)
     result = client[op]()
   } else {

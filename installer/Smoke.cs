@@ -59,7 +59,8 @@ namespace SeaLinkSetup {
                 ui.Get<ComboBox>("Targets").SelectedIndex=1;
                 Check(ui.Get<Button>("Install").Content.ToString()=="安装到游戏","destination selection");
                 var cat=Catalog.Open();
-                Check(cat.Builds.Length==94,"manifest");
+                Check(cat.Builds.Length==94 && cat.ToolsVersion=="1.3.0-beta","manifest");
+                Check(ui.Get<TextBlock>("Tools").Text.Contains(cat.ToolsVersion),"tools version in pack view");
                 var tmp=Path.Combine(Environment.CurrentDirectory,"test-"+Guid.NewGuid().ToString("N").Substring(0,7));
                 var root=Path.Combine(tmp,@"安装 测试\.minecraft\versions\海边工厂");
                 Directory.CreateDirectory(root);
@@ -89,7 +90,7 @@ namespace SeaLinkSetup {
                 var bundle=cat.Prepare(found,"1.2.1",false);
                 SetupWindow.WriteZip(exported,bundle);
                 using(var zip=System.IO.Compression.ZipFile.OpenRead(exported)){
-                    Check(zip.Entries.Count==8,"zip file count");
+                    Check(zip.Entries.Count==10,"zip file count");
                     foreach(var pair in bundle)using(var reader=zip.GetEntry(pair.Key).Open())
                     using(var actual=new MemoryStream()){
                         reader.CopyTo(actual);
@@ -108,18 +109,45 @@ namespace SeaLinkSetup {
                 foreach(var build in cat.Builds){
                     var game=Demo("Example",build.Mc,build.Loader,build.Need.Replace("≥","").Trim());
                     var f=cat.Prepare(game,build.Version,false);
-                    Check(f.Count==8&&f.Keys.Single(k=>k.StartsWith("mods/")).EndsWith("-"+build.Version+".jar"),"payload");
+                    Check(f.Count==10&&f.Keys.Single(k=>k.StartsWith("mods/")).EndsWith("-"+build.Version+".jar"),"payload");
+                    foreach(var module in Catalog.Scripts.Where(name=>name!="README.txt"))
+                        Check(f["SeaLink/"+module].SequenceEqual(bundle["SeaLink/"+module]),"same tools across JARs");
+                    Check(System.Text.Encoding.UTF8.GetString(f["SeaLink/README.txt"]).Contains(cat.ToolsVersion),"tools instructions");
                 }
+                // Updating the tools on the same JAR is a separate reversible transaction.
+                var old=new Dictionary<string,byte[]>(bundle);
+                old.Remove("SeaLink/batch.cjs");
+                old.Remove("SeaLink/structure.cjs");
+                old["SeaLink/main.cjs"]=System.Text.Encoding.UTF8.GetBytes("// SeaLink 1.2.1 test fixture");
+                Installer.Install(manual,old);
+                Check(!cat.ToolsMatch(manual,"1.2.1"),"outdated tools");
+                Installer.Install(manual,bundle);
+                Check(cat.ToolsMatch(manual,"1.2.1"),"updated tools");
+                Installer.Install(manual,bundle);
+                Installer.Undo(manual);
+                Check(Installer.Inspect(manual)=="1.2.1" &&
+                    File.ReadAllBytes(Path.Combine(manual,"SeaLink/main.cjs")).SequenceEqual(old["SeaLink/main.cjs"]) &&
+                    !File.Exists(Path.Combine(manual,"SeaLink/batch.cjs")) &&
+                    !File.Exists(Path.Combine(manual,"SeaLink/structure.cjs")),"same JAR rollback");
+                Installer.Undo(manual);
+                Check(Installer.Inspect(manual)=="","undo legacy fixture");
                 foreach(var ver in new[]{"1.2.0","1.2.1"}){
                     Installer.Install(root,cat.Prepare(inst,ver,ver=="1.2.0"));
                     Check(Installer.Inspect(root)==ver,"installer version");
                     Check(cat.Config(root,ver).Contains("mcp.cjs")&&cat.IsOurNode(root),"portable Node");
+                    foreach(var name in new[]{"batch.cjs","structure.cjs"}){
+                        var script=Path.Combine(root,"SeaLink",name);
+                        var original=File.ReadAllBytes(script);
+                        File.AppendAllText(script,"// locally modified");
+                        Check(cat.Config(root,ver)=="","reject changed MCP dependency");
+                        File.WriteAllBytes(script,original);
+                    }
                     Check(Directory.GetFiles(Path.Combine(root,"mods"),"*.jar").Length==1,"one mod");
                 }
                 Installer.Undo(root);
                 Check(Installer.Inspect(root)=="1.2.0","undo upgrade");
                 Installer.Install(root,cat.Prepare(inst,"1.2.1",false));
-                Console.WriteLine("PASS WPF rendering, filters, 94 payloads, portable Node, 1.2.0 to 1.2.1 upgrade and recovery.");
+                Console.WriteLine("PASS WPF, filters, 94 payloads, portable Node, script integrity, 1.3.0-beta tools upgrade, mod upgrade and undo.");
                 File.WriteAllText("fixture.txt",root);
                 if(args.Contains("--scan")){
                     var real=Discovery.Scan(null);

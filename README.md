@@ -1,4 +1,4 @@
-# SeaLink 1.2.1 · Public beta
+# SeaLink Tools 1.3.0 Beta · Client mod 1.2.1
 
 **把你在 Minecraft 里想做的事告诉 AI，让它和你一起把想法做出来。**
 
@@ -25,11 +25,15 @@ SeaLink is a Minecraft Java client mod. It connects an AI assistant that can run
 | **Survey the area and check materials** | Read your dimension, coordinates, view direction and targeted block. Search loaded surroundings and inspect item types and counts across all nine hotbar slots. |
 | **Control your character** | With permission, move briefly, jump, turn, select a slot, place a held block or stop scripted movement. |
 
+## Local construction and inspection
+
+Submit blocks, boxes or a supported local NBT or JSON blueprint in one call. The worker checks targets, skips matches, places blocks and verifies them. The assistant gets a short summary with any exceptions. Inspect an inclusive region by block type or state. See [batch tools](docs/batch.md).
+
 ## You choose when the assistant can act
 
 **Read-only by default.** Inspection and planning need no control access. For MCP actions, enable control in the host and press Ctrl+F9 in the game. Press it again to revoke access. Use Cmd+F9 on macOS. Follow the server's automation rules.
 
-**Building limits.** Normal placement requires a held block and a valid support under the crosshair. Direct placement by coordinate requires creative mode and operator permission, and only works for supported solid vanilla blocks in loaded air positions. SeaLink cannot import a complete schematic or remove existing blocks.
+**Building limits.** Normal placement requires a held block and a valid support under the crosshair. Direct placement by coordinate requires creative mode and operator permission, and only works for supported solid vanilla blocks in loaded air positions. Blueprints support a limited set of building materials. They cannot restore entities or machine configurations, or remove existing blocks.
 
 **Inspection limits.** SeaLink reads loaded blocks and the states exposed to the client. Short redstone pulses can occur between readings. SeaLink cannot operate machine settings screens or read internal AE2 network data.
 
@@ -43,7 +47,7 @@ SeaLink runs on the client. You supply a local tool or compatible AI host. The m
 
 If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
 
-**AI-assisted installation.** Give an assistant with download and local file permissions the repository URL, launcher and game profile name. Ask it to follow the [installation guide](docs/ai-install.md) to match the build, verify the files and install SeaLink.
+**Local beta.** Use Setup 1.1 Beta or the Tools 1.3.0-beta archive delivered with this checkout. The public download links below still point to the previous release.
 
 **[Windows x64 installer](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [Manual installation bundle](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [All assets and checksums](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
 
@@ -51,14 +55,14 @@ On Windows 10/11, select an installed PCL or HMCL profile, confirm its folder an
 
 ![Setup with a fictional game profile](docs/images/preview.png)
 
-The 47 game and loader combinations include 24 Fabric, 13 Forge and 10 NeoForge builds. All have passed package checks. Live gameplay is unverified. Start in a test world. Block searches can reveal positions outside your view. Use multiplayer features only with explicit server permission. Generative AI contributed substantially to implementation, documentation and testing. [Patch notes](PATCH.md)
+The 47 game and loader combinations include 24 Fabric, 13 Forge and 10 NeoForge builds. All have passed package checks. A subset of features has been tested in a local 1.21.1 NeoForge sandbox. Other combinations remain untested. Start in a test world. Block searches can reveal positions outside your view. Use multiplayer features only with explicit server permission. Generative AI contributed substantially to implementation, documentation and testing. [Patch notes](PATCH.md)
 
 Open `index.html` in the complete bundle and drop the launcher file `.minecraft/versions/<instance>/<instance>.json` on the page. The offline selector checks the game and loader locally. Choose manually if details are missing or conflicting. Each JAR targets one exact game and loader combination. After binding, run `node main.cjs status --fields minecraft,loader,loaderVersion` in the `SeaLink` directory to check the running client.
 
 ## From download to first query
 
 1. Match **both** your exact Minecraft version and loader in the [build table](docs/compatibility.md). Install exactly one SeaLink JAR in your client’s `mods` directory. Remove older versions of the same mod from this instance first. Use a dedicated instance per running client.
-2. Extract `SeaLink-Tools-1.2.1.zip` into the same instance root. The resulting `SeaLink/` and `mods/` directories should be siblings. The CLI and MCP server use [Node.js](https://nodejs.org/) 18+ and no npm dependencies.
+2. Copy the `SeaLink` folder from `SeaLink-Tools-1.3.0-beta.zip` into the same instance root. The resulting `SeaLink/` and `mods/` directories should be siblings. The CLI and MCP server use [Node.js](https://nodejs.org/) 18+ and no npm dependencies.
 3. Enter a single-player world or a permitted multiplayer server. Close chat and menus. Bind the intended profile with **Ctrl+F8** (macOS **Cmd+F8**). Binding checks the game name and UUID. Use the in-game labels if keys have been remapped.
 4. Open a terminal in the instance’s `SeaLink` folder.
 

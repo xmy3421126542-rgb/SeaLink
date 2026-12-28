@@ -89,7 +89,7 @@ namespace SeaLinkSetup {
             if(system==""){runtime.IsChecked=true;runtime.IsEnabled=false;}
             if(b!=null){
                 Text("Jar").Text=Path.GetFileName(b.File);
-                Text("Tools").Text=ok||selected?L("对应脚本  ·  只读 MCP 服务  ·  DeepSeek 适配器","Scripts  ·  MCP  ·  DeepSeek adapter"):
+                Text("Tools").Text=ok||selected?ToolsLabel:
                     L("候选文件，需要 ","Candidate only. Requires ")+x.Loader+" "+b.Required;
             }
             string status="",hint="";
@@ -133,7 +133,7 @@ namespace SeaLinkSetup {
             if(!InPack||working||test||Chosen==null||!Chosen.Compatible)return;
             var x=Chosen.Instance; string ver=VersionName;
             var save=new SaveFileDialog{Title=L("导出 SeaLink 补充包","Export SeaLink add-on"),Filter="ZIP (*.zip)|*.zip",DefaultExt=".zip",
-                FileName="SeaLink-"+ver+"-"+x.Loader+"-"+x.Minecraft+".zip",OverwritePrompt=false};
+                FileName="SeaLink-"+ver+"-Tools-"+catalog.ToolsVersion+"-"+x.Loader+"-"+x.Minecraft+".zip",OverwritePrompt=false};
             if(save.ShowDialog(this)!=true)return;
             string path=save.FileName;
             if(!path.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)||File.Exists(path)||Directory.Exists(path)){

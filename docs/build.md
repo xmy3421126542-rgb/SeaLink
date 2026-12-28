@@ -37,7 +37,7 @@ sh ./gradlew -p fabric --no-daemon "-Pmc=1.21.1" clean build
 ```sh
 javac --release 17 -encoding UTF-8 -d build/test src/main/java/local/sealink/LocalAccess.java src/main/java/local/sealink/Protocol.java tests/java/AccessTest.java
 java -cp build/test local.sealink.AccessTest
-node --test tests/cli.test.cjs tests/mcp.test.cjs
+node --test tests/cli.test.cjs tests/mcp.test.cjs tests/structure.test.cjs tests/batch.test.cjs
 ```
 
 For the optional Python tokenizer dependencies and cache preparation, see [token measurements](tokens.md). No model account is involved. Optional GitHub Actions templates under ci/ can be copied to .github/workflows/ to check the primary target and run manual port builds. No workflow publishes releases.

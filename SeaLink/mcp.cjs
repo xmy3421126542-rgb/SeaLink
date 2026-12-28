@@ -2,12 +2,13 @@
 // Local stdio only. Only the process owner can choose the instance and expose control.
 const path = require('node:path')
 const { make, ClientError, publicFields } = require('./main.cjs')
+const { runBatch } = require('./batch.cjs')
 
 const current = '2026-07-28'
 const legacy = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const supportedVersions = [current, ...legacy]
 const prefix = 'io.modelcontextprotocol/'
-const serverInfo = { name: 'sealink', version: '1.2.1' }
+const serverInfo = { name: 'sealink', version: '1.3.0-beta' }
 const capabilities = { tools: {} }
 const defaults = 'minecraft,loader,loaderVersion,online,multiplayer,paused,control,ready,dimension,x,y,z,hand'
 const reads = ['status', 'ping', 'read', 'hotbar', 'find']
@@ -35,6 +36,22 @@ const readTool = tool('sealink_read',
 const controlTool = tool('sealink_control',
   'Player consent required. look [yaw,pitch], slot [1..9], move [forward/back/left/right/jump,1..20 ticks], place [x,y,z], build [x,y,z,minecraft:id] creative OP. stop ends movement. Verify changes.',
   writes, false)
+
+function batchTool(control) {
+  const xyz = { type:'array', items:{type:'integer'}, minItems:3, maxItems:3 }
+  const rows = n => ({ type:'array', maxItems:32768, items:{type:'array',minItems:n,maxItems:n,items:{type:['integer','string']}} })
+  const ops = ['preview','inspect','progress']
+  if (control) ops.push('build','blueprint')
+  return {
+    name:'sealink_batch',
+    description:'Inspect from..to inclusive, states optional. Preview blocks [x,y,z,id], boxes [x1,y1,z1,x2,y2,z2,id], or local .nbt/.json file + origin XYZ. Max 32768 cells. Progress returns last job.'+
+      (control?' Build uses blocks/boxes. Blueprint uses file+origin. Creative OP, empty targets, supported minecraft: solids only. Preflight and readback included.':''),
+    inputSchema:{ type:'object', required:['op'], additionalProperties:false, properties:{
+      op:{type:'string',enum:ops}, blocks:rows(4),boxes:rows(7),file:{type:'string'},origin:xyz,from:xyz,to:xyz,states:{type:'boolean'}
+    } },
+    annotations:{ readOnlyHint:!control, destructiveHint:false, openWorldHint:false }
+  }
+}
 
 function options(argv) {
   let home, control = false
@@ -116,11 +133,11 @@ function respond(id, payload) {
 }
 
 function serve({ client, control }) {
-  const tools = control ? [readTool, controlTool] : [readTool]
+  const tools = [...(control ? [readTool, controlTool] : [readTool]), batchTool(control)]
   const pending = new Map()
   let negotiated
 
-  async function dispatch(method, params) {
+  async function dispatch(method, params, token) {
     valid(object(params) && (params._meta === undefined || object(params._meta)))
     const meta = params._meta || {}
     const version = meta[prefix + 'protocolVersion']
@@ -156,7 +173,23 @@ function serve({ client, control }) {
         valid(Object.keys(params).every(k => ['name', 'arguments', '_meta'].includes(k)))
         valid(object(params.arguments))
         try {
-          const result = await operate(client, selected === readTool, params.arguments)
+          const key = meta?.progressToken
+          let last = -1, lastTime = 0
+          function progress({phase,done,total}) {
+            if (!requestId(key) || token.signal.aborted || phase==='stopped') return
+            const two = ['build','blueprint'].includes(params.arguments.op)
+            const max = two ? total*2 : total
+            const value = phase==='done' ? max : (phase==='build'?total:0)+done
+            if (value<=last || (last>=0 && value!==max && Date.now()-lastTime<5000)) return
+            last=value; lastTime=Date.now()
+            process.stdout.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/progress',
+              params:{progressToken:key,progress:value,total:max,message:phase}})+'\n')
+          }
+          const result = selected.name==='sealink_batch'
+            ? await runBatch(client,params.arguments,{control,signal:token.signal,progress})
+            : await operate(client, selected === readTool, params.arguments)
+          if (selected.name==='sealink_batch' && !result.ok)
+            return complete({isError:true,content:[{type:'text',text:JSON.stringify(result)}]})
           return complete({ content: [{ type: 'text', text: JSON.stringify(result) }] })
         } catch (e) {
           const text = e instanceof ClientError ? e.message : 'Local SeaLink files unavailable.'
@@ -193,14 +226,17 @@ function serve({ client, control }) {
     const { id, method, params = {} } = message
     if (id === undefined) {
       // Never execute a tool as a notification. A published game request cannot be withdrawn.
-      if (method === 'notifications/cancelled') pending.delete(params?.requestId)
+      if (method === 'notifications/cancelled') {
+        pending.get(params?.requestId)?.abort()
+        pending.delete(params?.requestId)
+      }
       return
     }
-    const token = {}
+    const token = new AbortController()
     pending.set(id, token)
     let result
     try {
-      result = { result: await dispatch(method, params) }
+      result = { result: await dispatch(method, params, token) }
     } catch (e) {
       result = { error: e instanceof RpcError ? e.error : { code: -32603, message: 'Internal error' } }
     }
@@ -212,6 +248,9 @@ function serve({ client, control }) {
 
   // Bound memory while splitting UTF-8 JSON lines, including fragmented multi-byte text.
   const buffer = Buffer.alloc(64 * 1024)
+  process.stdin.on('end', () => {
+    for (const token of pending.values()) token.abort()
+  })
   let used = 0
   process.stdin.on('data', chunk => {
     let start = 0
@@ -229,7 +268,7 @@ function serve({ client, control }) {
   })
 }
 
-module.exports = { operate, readTool, controlTool }
+module.exports = { operate, readTool, controlTool, batchTool }
 if (require.main === module) {
   const optionsFromHost = options(process.argv.slice(2))
   if (optionsFromHost) serve(optionsFromHost)

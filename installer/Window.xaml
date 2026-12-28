@@ -200,6 +200,6 @@
 </Grid>
 <Grid Grid.Row="2" Margin="28,0">
   <TextBlock Name="Footer" VerticalAlignment="Center" FontSize="12" Foreground="#5B727D"/>
-  <TextBlock Text="SeaLink Setup    1.0     /     Windows  x64" FontSize="12" FontFamily="Segoe UI" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#68818A"/>
+  <TextBlock Text="SeaLink Setup 1.1 Beta  /  Windows x64" FontSize="12" FontFamily="Segoe UI" VerticalAlignment="Center" HorizontalAlignment="Right" Foreground="#68818A"/>
 </Grid>
 </Grid>

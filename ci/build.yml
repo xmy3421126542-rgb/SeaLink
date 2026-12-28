@@ -24,6 +24,8 @@ jobs:
           node SeaLink/main.cjs --help
           node tests/cli.test.cjs
           node tests/mcp.test.cjs
+          node tests/structure.test.cjs
+          node tests/batch.test.cjs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

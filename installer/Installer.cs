@@ -19,6 +19,7 @@ namespace SeaLinkSetup
         static readonly Regex HashPattern = new Regex(@"\A(?:-|[A-F0-9]{64})\z");
         static readonly string[] Scripts = {
             "SeaLink/main.cjs", "SeaLink/mcp.cjs", "SeaLink/config.cjs", "SeaLink/detect.cjs",
+            "SeaLink/batch.cjs", "SeaLink/structure.cjs",
             "SeaLink/examples/local-tool.cjs", "SeaLink/examples/deepseek-tools.json", "SeaLink/README.txt",
             "SeaLink/runtime/node.exe", "SeaLink/runtime/LICENSE.txt"
         };
@@ -374,6 +375,9 @@ namespace SeaLinkSetup
                     if (!File.Exists(path) || Digest(path) == Hash(item.Value)) continue;
                     if (item.Key.StartsWith("SeaLink/runtime/",StringComparison.OrdinalIgnoreCase))
                         throw Error("目标位置存在不同版本的运行时。请先备份并移走 SeaLink/runtime，或取消勾选内置运行时。");
+                    // Setup 1.0 never installed these names. Do not claim unrelated local scripts.
+                    if (CI.Equals(item.Key,"SeaLink/batch.cjs") || CI.Equals(item.Key,"SeaLink/structure.cjs"))
+                        throw Error("发现不同的本地脚本。请先备份并移走 / Back up and move the different local script first: " + item.Key);
                     if (!(old.Count != 0 && CI.Equals(item.Key, "SeaLink/main.cjs")) && !KnownScript(path))
                         throw Error("同名文件无法确认为 SeaLink 文件，未覆盖 " + item.Key);
                 }

@@ -3,6 +3,9 @@ from pathlib import Path
 import argparse, os, hashlib, json, zipfile, struct, zlib, re, subprocess, sys
 
 HERE = Path(__file__).resolve().parent
+TOOLS_VERSION = '1.3.0-beta'
+SCRIPTS = ('config.cjs', 'detect.cjs', 'main.cjs', 'mcp.cjs', 'batch.cjs', 'structure.cjs')
+EXAMPLES = ('local-tool.cjs', 'deepseek-tools.json')
 NODE_SHA = '3602f2bb1a10f2cbab4c36886218a33c1ab3db87290e73b033c46c77147d0237'
 NODE_LICENSE_SHA = '148eacf7863ef4329224a29398623077200a27194aa075569faf4a0a85566ca5'
 def sha(data):
@@ -36,8 +39,26 @@ def icon(target):
         payload+=part
     target.write_bytes(head+payload)
 
+def tool_payload():
+    # Read only the release entry points. Never package a game directory or its user data.
+    sources = [(name, HERE.parent/'SeaLink'/name) for name in SCRIPTS]
+    sources += [('examples/'+name, HERE.parent/'examples'/name) for name in EXAMPLES]
+    files = {}
+    for name, path in sources:
+        if path.resolve(strict=True) != path or not path.is_file() or not 0 < path.stat().st_size <= 1048576:
+            raise ValueError('Invalid tool source: '+name)
+        data = path.read_bytes()
+        if name == 'examples/local-tool.cjs':
+            # The installer puts examples inside SeaLink/. Only adjust the adapter's imports.
+            data = data.replace(b"require('../SeaLink/", b"require('../")
+        files[name] = data
+    if ('SeaLink Tools '+TOOLS_VERSION).encode() not in files['main.cjs']:
+        raise ValueError('Expected SeaLink Tools '+TOOLS_VERSION)
+    return files
+
 def make_bundle(base,patch,node,dest):
     hashes={}; builds=[]
+    tools=tool_payload()
     def add(name,data):
         if name in hashes: raise ValueError(name)
         hashes[name]=sha(data)
@@ -53,18 +74,15 @@ def make_bundle(base,patch,node,dest):
                 if sha(data)!=row['sha256'] or not name.endswith('-'+version+'.jar'): raise ValueError(name)
                 add(name,data)
                 builds.append(dict(Mc=row['mc'],Loader=row['loader'],Need=row['requires'],File=name,Version=version))
-            with zipfile.ZipFile(base/'SeaLink-Tools-1.2.0.zip') as tools:
-                for file in ['config.cjs','detect.cjs','main.cjs','mcp.cjs','examples/deepseek-tools.json','examples/local-tool.cjs']:
-                    data=tools.read(file if file.startswith('examples/') else 'SeaLink/'+file)
-                    data=data.replace(b"require('../SeaLink/",b"require('../").replace(b'1.2.0',version.encode())
-                    add(version+'/'+file,data)
-                readme=(HERE/'installed.txt').read_text('utf-8').replace('%%VERSION%%',version)
-                add(version+'/README.txt',readme.encode('utf-8-sig'))
+            for file, data in tools.items():
+                add(version+'/'+file,data)
+            readme=(HERE/'installed.txt').read_text('utf-8').replace('%%VERSION%%',version).replace('%%TOOLS%%',TOOLS_VERSION)
+            add(version+'/README.txt',readme.encode('utf-8-sig'))
         for name,expected in [('node.exe',NODE_SHA),('LICENSE.txt',NODE_LICENSE_SHA)]:
             data=(node/name).read_bytes()
             if sha(data)!=expected: raise ValueError('Node 24.19.0 x64 checksum mismatch for '+name)
             add('runtime/'+name,data)
-        out.writestr('manifest.json',json.dumps({'Builds':builds,'Hashes':hashes},ensure_ascii=False).encode())
+        out.writestr('manifest.json',json.dumps({'Builds':builds,'Hashes':hashes,'ToolsVersion':TOOLS_VERSION},ensure_ascii=False).encode())
 
 def compile_app(build,output,test=False):
     fx=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319'
@@ -84,7 +102,15 @@ if __name__=='__main__':
     a.add_argument('--reuse',action='store_true',help='Reuse trusted local bundle for UI iteration')
     p=a.parse_args()
     p.build.mkdir(parents=True,exist_ok=True);p.out.parent.mkdir(parents=True,exist_ok=True)
-    if not p.reuse:make_bundle(p.release,p.patch,p.node,p.build/'bundle.zip')
+    if not p.reuse:
+        make_bundle(p.release,p.patch,p.node,p.build/'bundle.zip')
+    else:
+        with zipfile.ZipFile(p.build/'bundle.zip') as bundle:
+            if json.loads(bundle.read('manifest.json')).get('ToolsVersion')!=TOOLS_VERSION:
+                raise ValueError('Stale tools bundle. Run again without --reuse.')
+            for name, data in tool_payload().items():
+                if any(bundle.read(v+'/'+name)!=data for v in ('1.2.0','1.2.1')):
+                    raise ValueError('Updated tool sources. Run again without --reuse.')
     icon(p.build/'setup.ico')
     compile_app(p.build.resolve(),p.out.resolve(),p.test)
     print(p.out,p.out.stat().st_size,sha(p.out.read_bytes()))

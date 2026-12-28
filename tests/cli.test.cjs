@@ -350,9 +350,11 @@ isolated('example host filters tool schemas and rejects injected paths, commands
   const control = 'sealink_control'
   const enabled = ['--allow-control']
   const { readTool, controlTool } = require('../SeaLink/mcp.cjs')
-  assert.deepEqual(invoke('', ['--tools']).map(v => v.function.name), [read])
+  assert.deepEqual(invoke('', ['--tools']).map(v => v.function.name), [read,'sealink_batch'])
   const schemas = invoke('', ['--tools', ...enabled])
-  assert.deepEqual(schemas.map(v => v.function.name), [read, control])
+  assert.deepEqual(schemas.map(v => v.function.name), [read, control,'sealink_batch'])
+  assert(schemas[2].function.parameters.properties.op.enum.includes('blueprint'))
+  assert.match(invoke(toolCall('sealink_batch',{op:'blueprint',file:'test.nbt',origin:[0,0,0]})).error,/allow-control/)
   for (const [i, spec] of [readTool, controlTool].entries()) {
     const params = schemas[i].function.parameters
     assert.deepEqual(params.properties.op.enum, spec.inputSchema.properties.op.enum)

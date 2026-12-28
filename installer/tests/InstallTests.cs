@@ -105,6 +105,32 @@ class InstallTests
         OK(File.ReadAllBytes(root+"/mods/another.jar").SequenceEqual(other),"other mod");
         OK(File.ReadAllText(scripts+"owner.uuid")=="keep_me"&&File.ReadAllText(scripts+"link/config.json")=="keep_me","binding and data");
         OK(File.ReadAllText(scripts+"extra.txt")=="user script","other script");
+        string tools=Make("same JAR tool upgrade");
+        string toolsHome=tools+"/SeaLink/";
+        var updated=new Dictionary<string,byte[]>(data);
+        updated["SeaLink/main.cjs"]=B("// SeaLink Tools 1.3.0-beta");
+        updated["SeaLink/batch.cjs"]=B("// SeaLink batch");
+        updated["SeaLink/structure.cjs"]=B("// SeaLink structure");
+        Installer.Install(tools,data);
+        Directory.CreateDirectory(toolsHome+"blueprints");
+        File.WriteAllText(toolsHome+"blueprints/build.json","keep");
+        foreach(var name in new[]{"batch.cjs","structure.cjs"}){
+            File.WriteAllText(toolsHome+name,"local script for SeaLink");
+            Fail(()=>Installer.Install(tools,updated),"unrelated "+name);
+            OK(File.ReadAllText(toolsHome+name)=="local script for SeaLink","preserve collision");
+            File.Move(toolsHome+name,toolsHome+name+".user");
+        }
+        Installer.Install(tools,updated);
+        OK(Installer.Inspect(tools)=="1.2.0"&&File.Exists(toolsHome+"batch.cjs")&&File.Exists(toolsHome+"structure.cjs"),"updated tools");
+        File.AppendAllText(toolsHome+"structure.cjs"," // changed");
+        Fail(()=>Installer.Undo(tools),"retain changed batch dependency");
+        File.WriteAllBytes(toolsHome+"structure.cjs",updated["SeaLink/structure.cjs"]);
+        Installer.Undo(tools);
+        OK(!File.Exists(toolsHome+"batch.cjs")&&!File.Exists(toolsHome+"structure.cjs")&&
+            File.ReadAllBytes(toolsHome+"main.cjs").SequenceEqual(data["SeaLink/main.cjs"])&&
+            File.ReadAllBytes(tools+"/"+jar).SequenceEqual(data[jar]),"same JAR and original tools restored");
+        Installer.Undo(tools);
+        OK(!Installer.CanUndo(tools)&&File.ReadAllText(toolsHome+"blueprints/build.json")=="keep","user blueprints survive removal");
         string interrupted=Make("power loss");
         Installer.Install(interrupted,data);
         var receipt=Directory.GetDirectories(interrupted+"/.sealink-backups").Single();

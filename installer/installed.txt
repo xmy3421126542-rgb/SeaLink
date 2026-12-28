@@ -1,4 +1,4 @@
-SeaLink %%VERSION%%    /    Minecraft Java    /    Beta
+SeaLink JAR %%VERSION%%    /    Tools %%TOOLS%%    /    Minecraft Java
 
 进入世界后关闭菜单，按 Ctrl+F8 绑定当前玩家。初始为只读。
 在此目录打开终端，使用以下命令。如果安装了便携运行时，请将 node 改成 .\runtime\node.exe
@@ -11,12 +11,16 @@ SeaLink %%VERSION%%    /    Minecraft Java    /    Beta
 控制时用 node config.cjs --allow-control 生成新配置，重启宿主，按 Ctrl+F9 授权。再按一次可撤权。
 本机程序在授权期间可提交操作。不要分享 owner.txt、owner.uuid、link 或生成的配置。
 DeepSeek 本地函数调用适配器在 examples 目录。脚本不直接联系任何 AI 服务。
-安装器支持撤销最近安装。请在退出游戏后执行。
+将 .nbt 或 .json 蓝图放到本目录的 blueprints 文件夹。先运行 node main.cjs preview NAME.nbt X Y Z，
+预检通过后再按需授权并运行 node main.cjs blueprint NAME.nbt X Y Z。仅支持允许的原版实心建筑方块。
+用 node main.cjs progress 查看进度，node main.cjs pause 中止。撤销安装前请退出游戏，使用安装器 1.1 Beta。
 
 Close menus and press Ctrl+F8 in-world to bind in read-only mode. Run the commands above here.
 Replace node with .\runtime\node.exe when using the private runtime. Merge the printed sealink section
 into a trusted local MCP host. To allow actions, use node config.cjs --allow-control, reload the host,
 then press Ctrl+F9 in game. Press again to revoke. Keep instance data and generated configurations private.
 Local programs with access to this folder can act while control is enabled. Follow the server's rules.
-Close the game before using the installer's undo feature.
+Place .nbt or .json files in blueprints next to this file. Run node main.cjs preview NAME.nbt X Y Z first.
+Use node main.cjs blueprint NAME.nbt X Y Z after granting control. Only supported solid vanilla blocks can be built.
+Use node main.cjs progress or node main.cjs pause to monitor or stop work. Close the game before using Setup 1.1 Beta to undo.
 

@@ -17,8 +17,9 @@ using Path = System.IO.Path;
 
 [assembly: AssemblyTitle("SeaLink Setup")]
 [assembly: AssemblyProduct("SeaLink")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1-beta")]
 
 namespace SeaLinkSetup {
     internal static class Program {
@@ -54,7 +55,8 @@ namespace SeaLinkSetup {
         int ticket;
         List<Instance> data=new List<Instance>();
         string installed="",folder=null,last="",result="",fault="";
-        bool inspected,hasNode,canUndo;
+        bool inspected,hasNode,canUndo,toolsCurrent;
+        string ToolsLabel { get { return L("工具 ","Tools ")+catalog.ToolsVersion+L("  ·  批量施工  ·  区域检查  ·  MCP","  ·  Batch builds  ·  Inspection  ·  MCP"); } }
         internal T Get<T>(string name) where T:FrameworkElement {return (T) PanelRoot.FindName(name);}
         Button Btn(string name){return Get<Button>(name);}
         TextBlock Text(string name){return Get<TextBlock>(name);}
@@ -63,7 +65,7 @@ namespace SeaLinkSetup {
         Row Chosen {get{return list.SelectedItem as Row;}}
         static Brush Paint(string hex){return (Brush)new BrushConverter().ConvertFromString(hex);}
         public SetupWindow(bool preview) {
-            test=preview; Title="SeaLink Setup"; WindowStartupLocation=WindowStartupLocation.CenterScreen;
+            test=preview; Title="SeaLink Setup 1.1 Beta"; WindowStartupLocation=WindowStartupLocation.CenterScreen;
             Background=Paint("#F2F6F7");
             var work=SystemParameters.WorkArea;
             double scale=Math.Min(1,Math.Min((work.Width-25)/1040,(work.Height-55)/690));
@@ -128,7 +130,7 @@ namespace SeaLinkSetup {
             Btn("Browse").Content=L("＋  选择目录","+  Folder");
             Btn("Language").Content=L("English","简体中文");
             Text("Hint").Text=L("搜索整合包名称、MC 版本或加载器","Search modpack, game version or loader");
-            Text("Version").Text=L("自动匹配的安装文件","Matched files");
+            Text("Version").Text=L("匹配的模组与工具","Mod and tools");
             Get<ComboBoxItem>("Latest").Content=L("SeaLink 1.2.1  ·  推荐","SeaLink 1.2.1  ·  Recommended");
             Get<RadioButton>("All").Content=L("全部","All");
             runtime.Content=L("安装便携 Node.js 24.19.0  ·  约 89 MB","Include portable Node.js 24.19.0  ·  89 MB");
@@ -190,10 +192,23 @@ namespace SeaLinkSetup {
             PackLayout(rows.Count);
             setting=false;Selection();
         }
+        sealed class Installation {
+            internal string Version;
+            internal bool Undo,Node,Tools;
+        }
+        Installation InspectInstallation(string root) {
+            var version=Installer.Inspect(root);
+            return new Installation {Version=version,Undo=Installer.CanUndo(root),
+                Node=catalog.IsOurNode(root),Tools=catalog.ToolsMatch(root,version)};
+        }
+        void ShowInstallation(Installation state){
+            installed=state.Version;hasNode=state.Node;canUndo=state.Undo;toolsCurrent=state.Tools;
+            runtime.IsChecked=system==""&&!hasNode;inspected=true;
+        }
         async void Selection(){
             int id=++ticket;
             var row=Chosen;
-            result="";installed="";hasNode=canUndo=inspected=false;
+            result="";installed="";hasNode=canUndo=inspected=toolsCurrent=false;
             if(InPack)ShowCandidates(row==null?null:row.Instance);
             if(row==null){Update();return;}
             var x=row.Instance;
@@ -203,10 +218,9 @@ namespace SeaLinkSetup {
             if(x.Ambiguous)return;
             if(test || InPack){inspected=true;Update();return;}
             try {
-                var r=await Task.Run(()=>new { Version=Installer.Inspect(x.Root), Undo=Installer.CanUndo(x.Root), Node=catalog.IsOurNode(x.Root) });
+                var r=await Task.Run(()=>InspectInstallation(x.Root));
                 if(id!=ticket)return;
-                installed=r.Version;hasNode=r.Node;canUndo=r.Undo;
-                runtime.IsChecked=system==""&&!hasNode;inspected=true;
+                ShowInstallation(r);
             }catch(Exception e){ if(id!=ticket)return; result=e.Message; }
             Update();
         }
@@ -220,16 +234,18 @@ namespace SeaLinkSetup {
             channel.IsEnabled=ready;
             bool matched=x!=null&&row.Compatible;
             Text("Jar").Text=matched?Path.GetFileName(catalog.Match(x,VersionName).File):L("无匹配文件","No matching files");
-            Text("Tools").Text=matched?L("配套脚本  ·  本地 MCP 服务  ·  DeepSeek 适配器","CLI scripts  ·  Local MCP server  ·  DeepSeek adapter"):"—";
+            Text("Tools").Text=matched?ToolsLabel:"—";
             bool required=!InPack&&system==""&&!hasNode;
             runtime.IsEnabled=ready&&!required&&!hasNode;
             if(required) runtime.IsChecked=true;
-            Btn("Config").IsEnabled=inspected&&!working&&!x.Ambiguous&&(installed=="1.2.0"||installed=="1.2.1")&&!required;
+            Btn("Config").IsEnabled=inspected&&!working&&!x.Ambiguous&&toolsCurrent&&!required;
             Btn("Undo").IsEnabled=canUndo&&!working;
             Btn("Install").IsEnabled=ready;
             string ver=VersionName;
             bool upgrade=installed.Length!=0;
-            Btn("Install").Content=working?L("正在处理…","Working…"):L(upgrade?(installed==ver?"重新安装 ":"切换到 "):"安装 SeaLink ",upgrade?(installed==ver?"Reinstall ":"Switch to "):"Install SeaLink ")+ver;
+            Btn("Install").Content=working?L("正在处理…","Working…"):
+                installed==ver&&!toolsCurrent?L("更新模组与工具","Update mod and tools"):
+                L(upgrade?(installed==ver?"重新安装 ":"切换到 "):"安装 SeaLink ",upgrade?(installed==ver?"Reinstall ":"Switch to "):"Install SeaLink ")+ver;
             Text("Title").Text=x==null?L("选择已安装的游戏","Select a game version"):x.Name;
             Text("Title").ToolTip=Text("Title").Text;
             Text("Mode").Text=x==null?"—":x.Ambiguous?L("待确认","Check"):x.Shared?L("共享目录","Shared"):L("独立目录","Isolated");
@@ -248,7 +264,8 @@ namespace SeaLinkSetup {
             else if(!inspected){headline=L("正在检查现有安装…","Checking installed files…");explain=result;}
             else if(result!=""){headline=result;explain=installed==""?L("已恢复安装前的文件。","Previous files restored."):L("进入世界按 Ctrl+F8 绑定，再复制 MCP 配置。Ctrl+F9 可切换控制权限。","Press Ctrl+F8 in a world to bind. Copy the MCP settings. Ctrl+F9 toggles control.");}
             else {
-                headline=!upgrade?L("可安装到所选游戏版本","Ready to install in this game"):L("当前安装   ","Current   ")+installed;
+                headline=!upgrade?L("可安装到所选游戏版本","Ready to install in this game"):L("当前安装   ","Current   ")+installed+
+                    (toolsCurrent?L("  ·  工具 ","  ·  Tools ")+catalog.ToolsVersion:L("  ·  工具未匹配","  ·  Tools differ"));
                 explain=x.Shared?L("此目录由多个配置共用。更改可能影响其他游戏版本，建议在启动器开启版本隔离。","Shared folder. Changes may affect other versions. Prefer an isolated instance."):
                     L("旧文件会先备份，保留角色绑定和其他模组。测试版尚未逐版进入游戏验证。","Existing files are backed up. Bindings and other mods stay in place. Gameplay verification pending.");
             }
@@ -283,7 +300,7 @@ namespace SeaLinkSetup {
             string plan=x.Name+"\nMinecraft "+x.Minecraft+"  /  "+x.Loader+" "+x.LoaderVersion+"\n"+x.Root+"\n\n";
             if(undo)plan+=L("撤销最近一次安装，恢复之前的文件。","Undo the latest installation and restore saved files.");
             else {
-                plan+=Path.GetFileName(catalog.Match(x,version).File)+"\n"+L("配套脚本与只读 MCP 工具","Scripts and read-only MCP tools")+
+                plan+=Path.GetFileName(catalog.Match(x,version).File)+"\n"+ToolsLabel+
                     (withNode?"\nNode.js 24.19.0  (89 MB)":"");
                 plan+=L("\n\n将备份并替换此实例的旧版 SeaLink。保留已有绑定。","\n\nBack up and replace existing SeaLink files. Keep bindings.");
             }
@@ -303,11 +320,9 @@ namespace SeaLinkSetup {
                     if(undo)Installer.Undo(x.Root);
                     else Installer.Install(x.Root,catalog.Prepare(now,version,withNode));
                 });
-                var state=await Task.Run(()=>new{v=Installer.Inspect(x.Root),n=catalog.IsOurNode(x.Root),u=Installer.CanUndo(x.Root)});
-                installed=state.v;hasNode=state.n;canUndo=state.u;
-                runtime.IsChecked=system==""&&!hasNode;
-                result=undo?L("已撤销最近安装","Installation undone"):L("SeaLink "+version+" 已安装","SeaLink "+version+" installed");
-                if(!undo && installed!=version)throw new IOException(L("安装后核对未通过，请刷新并检查目录。","Post-installation check failed. Please refresh."));
+                ShowInstallation(await Task.Run(()=>InspectInstallation(x.Root)));
+                result=undo?L("已撤销最近安装","Installation undone"):L("已安装模组 ","Installed mod ")+version+L("  ·  工具 ","  ·  Tools ")+catalog.ToolsVersion;
+                if(!undo && (installed!=version||!toolsCurrent))throw new IOException(L("安装后核对未通过，请刷新并检查目录。","Post-installation check failed. Please refresh."));
                 if(InPack) LocalAfterInstall(x,requested,currentFolder,manual);
             } catch(Exception e){Error(e);Selection();}
             finally{working=false;Update();}

@@ -39,7 +39,9 @@ namespace SeaLinkSetup {
     internal sealed class Catalog {
         public Build[] Builds {get;set;}
         public Dictionary<string,string> Hashes {get;set;}
-        internal static string[] Scripts={"main.cjs","config.cjs","mcp.cjs","detect.cjs","examples/local-tool.cjs","examples/deepseek-tools.json","README.txt"};
+        public string ToolsVersion {get;set;}
+        static readonly string[] Modules={"main.cjs","config.cjs","mcp.cjs","detect.cjs","batch.cjs","structure.cjs"};
+        internal static readonly string[] Scripts=Modules.Concat(new[]{"examples/local-tool.cjs","examples/deepseek-tools.json","README.txt"}).ToArray();
         internal static Stream Resource(string name){ return Assembly.GetExecutingAssembly().GetManifestResourceStream(name); }
         internal static Catalog Open(){
             using(var z=new ZipArchive(Resource("Bundle"),ZipArchiveMode.Read))
@@ -100,14 +102,20 @@ namespace SeaLinkSetup {
             }
             return files;
         }
+        internal bool ToolsMatch(string root,string version) {
+            var dir=Path.Combine(root,"SeaLink");
+            foreach(string s in Modules){
+                string expected;
+                if(!Hashes.TryGetValue(version+"/"+s,out expected)) return false;
+                var p=Path.Combine(dir,s);
+                if(!File.Exists(p)||new FileInfo(p).Length>1048576||Hash(File.ReadAllBytes(p))!=expected) return false;
+            }
+            return true;
+        }
         internal string Config(string root,string version) {
+            if(!ToolsMatch(root,version))return "";
             var dir=Path.Combine(root,"SeaLink");
             var script=Path.Combine(dir,"mcp.cjs");
-            if(!File.Exists(script) || !Hashes.ContainsKey(version+"/mcp.cjs")) return "";
-            foreach(string s in new[]{"mcp.cjs","main.cjs"}){
-                var p=Path.Combine(dir,s);
-                if(!File.Exists(p)||new FileInfo(p).Length>1048576||Hash(File.ReadAllBytes(p))!=Hashes[version+"/"+s]) return "";
-            }
             var node=IsOurNode(root)?Path.Combine(dir,@"runtime\node.exe"):SystemNode();
             if(node=="")return "";
             return new JavaScriptSerializer().Serialize(new {mcpServers=new {sealink=new {command=node,args=new[]{script,"--home",dir}}}});

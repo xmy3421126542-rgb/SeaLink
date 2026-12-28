@@ -145,11 +145,11 @@ def render():
             values = " | ".join(count(e, text) for e in encodings)
             rows.append(f"| `{command}` | {values} |")
     tools = json.loads(subprocess.check_output([
-        "node", "-e", "const m=require('./SeaLink/mcp.cjs');console.log(JSON.stringify([m.readTool,m.controlTool]))"
+        "node", "-e", "const m=require('./SeaLink/mcp.cjs');console.log(JSON.stringify([[m.readTool,m.batchTool(false)],[m.readTool,m.controlTool,m.batchTool(true)]]))"
     ], cwd=ROOT))
     schema_rows = []
     for size, label in [(1, "只读 / Read only"), (2, "读取与控制 / Read and control")]:
-        payload = json.dumps({"tools": tools[:size]}, ensure_ascii=False, separators=(",", ":"))
+        payload = json.dumps({"tools": tools[size-1]}, ensure_ascii=False, separators=(",", ":"))
         values = " | ".join(count(e, payload) for e in encodings)
         schema_rows.append(f"| {label} | {values} |")
     return """# 命令输出的 token 用量 / CLI output tokens
