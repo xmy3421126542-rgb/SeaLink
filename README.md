@@ -1,17 +1,37 @@
 # SeaLink 1.2.1 · Public beta
 
-SeaLink 是一个 Minecraft Java 版客户端模组。接入本机 AI 助手后，你可以让它查坐标、找附近的漏斗、看快捷栏，或检查红石中继器的朝向和通电状态。默认只读。授权后，AI 还能帮你转向、短距离移动、切换快捷栏格子和放置方块。[查看中文说明](README.zh-CN.md)
+**把你在 Minecraft 里想做的事告诉 AI，让它和你一起把想法做出来。**
 
-SeaLink connects your Minecraft Java client to an AI assistant or script on your computer. Ask where you are, find nearby blocks or troubleshoot a redstone circuit without taking screenshots.
+有个大致的想法就可以开始。通过 SeaLink，AI 能查看你已经建好的结构，和你一起设计建筑、规划红石机器和自动化产线。你可以自己动手，也可以授权 AI 逐块搭建、检查结果，再按你的反馈继续调整。[查看完整中文说明](README.zh-CN.md)
 
-| What you can ask | What SeaLink checks |
+**Tell your AI assistant what you want to make in Minecraft and build it together.**
+
+Start with a rough idea. Describe how you want it to look or work, what materials you have and what you want to keep. Your assistant can inspect your existing build, work out dimensions and help you decide what to build first.
+
+Follow the plan yourself or let the assistant control your character to place blocks. As each section takes shape, the assistant can check it against the plan, trace a fault or adapt the design when you change your mind.
+
+SeaLink is a Minecraft Java client mod. It connects an AI assistant that can run local tools to your game, so the assistant can read block and player information and act with your permission.
+
+## From design to construction and testing
+
+| Task | How the assistant can help |
 | --- | --- |
-| “Where am I?” | Your current dimension and coordinates. |
-| “Which way is the repeater at 120 64 -32 facing?” | The block ID and state at that position. |
-| “Find hoppers within 12 blocks.” | Matching positions in the loaded area. |
-| “Which hotbar slot has glass, and how much is left?” | The item and count in each of the nine slots. |
+| **Develop a design** | Compare approaches against your goals, space and materials. Prepare a materials list and break construction into stages. |
+| **Plan and build structures** | Use an existing structure as a reference, calculate coordinates and elevations, and check for obstructions. With permission, build frames and platforms in sections and fill gaps. |
+| **Align and inspect schematics** | Use dimensions, orientation and section data you supply to work out placement offsets. Compare the build with the plan to locate misaligned seams, height differences and missing blocks. |
+| **Build redstone machines** | Plan power, timing and control circuits around start conditions, run times and cooldowns. With permission, place supports and compatible components, then verify their orientation. |
+| **Troubleshoot redstone** | Trace dust power levels, torch states, repeater directions and delay settings. Compare readings before and after activation to investigate gaps, unwanted power and timing issues. |
+| **Inspect modded production lines** | Check Create and AE2 block positions, orientation and exposed connection states against a layout. Trace the physical routes for power, item inputs and collection to locate missing or misplaced parts. |
+| **Survey the area and check materials** | Read your dimension, coordinates, view direction and targeted block. Search loaded surroundings and inspect item types and counts across all nine hotbar slots. |
+| **Control your character** | With permission, move briefly, jump, turn, select a slot, place a held block or stop scripted movement. |
 
-**Read-only by default.** With control enabled in the local tool and your permission in the game, an assistant can also turn, move briefly, select a slot or place a held block against a valid surface. Revoke access with Ctrl+F9 (Cmd+F9 on macOS). Only use automation where permitted.
+## You choose when the assistant can act
+
+**Read-only by default.** Inspection and planning need no control access. For MCP actions, enable control in the host and press Ctrl+F9 in the game. Press it again to revoke access. Use Cmd+F9 on macOS. Follow the server's automation rules.
+
+**Building limits.** Normal placement requires a held block and a valid support under the crosshair. Direct placement by coordinate requires creative mode and operator permission, and only works for supported solid vanilla blocks in loaded air positions. SeaLink cannot import a complete schematic or remove existing blocks.
+
+**Inspection limits.** SeaLink reads loaded blocks and the states exposed to the client. Short redstone pulses can occur between readings. SeaLink cannot operate machine settings screens or read internal AE2 network data.
 
 SeaLink runs on the client. You supply a local tool or compatible AI host. The mod uses local files, opens no listening port and needs no server mod or model key.
 
@@ -23,9 +43,7 @@ SeaLink runs on the client. You supply a local tool or compatible AI host. The m
 
 If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
 
-**Installing with a local AI assistant?** [English instructions and 中文代装说明](docs/ai-install.md). Give a file-capable assistant the profile name and this request.
-
-> Download SeaLink v1.2.1-beta from https://github.com/xmy3421126542-rgb/SeaLink and follow docs/ai-install.md for my PCL or HMCL profile “replace with profile name”. Verify the game directory, Minecraft version, loader and checksums. Back up old files and install one matching JAR and the local tools. Ask if several profiles match. Keep it read-only and leave the game closed.
+**AI-assisted installation.** Give an assistant with download and local file permissions the repository URL, launcher and game profile name. Ask it to follow the [installation guide](docs/ai-install.md) to match the build, verify the files and install SeaLink.
 
 **[Windows x64 installer](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [Manual installation bundle](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [All assets and checksums](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
 
