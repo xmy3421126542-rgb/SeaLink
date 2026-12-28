@@ -10,7 +10,7 @@ Open `index.html` in the complete bundle and drop the launcher file `.minecraft/
 
 1. Match both your exact game version and loader in `docs/compatibility.md`. The matrix covers selected releases in the 1.19, 1.20 and 1.21 families across Fabric, Forge and NeoForge. Install one matching SeaLink JAR in the client instance’s `mods` folder. The server needs no installation.
 2. Use [Java 17](https://www.minecraft.net/en-us/article/caves---cliffs--part-ii-out-today-java) for listed versions before 1.20.5 and [Java 21 from 1.20.5 onward](https://feedback.minecraft.net/hc/en-us/articles/26136167989005-Minecraft-Java-Edition-1-20-5-Armored-Paws). Check the matrix for loader requirements and dependencies.
-3. Extract the `SeaLink` folder from `SeaLink-Tools-1.2.1.zip` next to `mods`. Scripts require Node.js 18 or later. The optional `SeaLink-1.2.1-source.zip` contains the source code.
+3. Extract the `SeaLink` folder from `SeaLink-Tools-1.3.0-beta.zip` next to `mods`. Scripts require Node.js 18 or later. The optional `SeaLink-1.3.0-beta-source.zip` contains the source code.
 
 ## Try a first query
 

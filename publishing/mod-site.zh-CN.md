@@ -10,7 +10,7 @@
 
 1. 在版本清单 `docs/compatibility.md` 中同时匹配游戏小版本和加载器。清单覆盖 1.19、1.20、1.21 系列的部分版本，提供 Fabric、Forge 和 NeoForge 构建。每个实例只选一个对应的 SeaLink JAR，放入客户端的 `mods` 目录。服务器无需安装。
 2. 清单中早于 1.20.5 的版本使用 [Java 17](https://www.minecraft.net/en-us/article/caves---cliffs--part-ii-out-today-java)，从 [1.20.5 起使用 Java 21](https://feedback.minecraft.net/hc/en-us/articles/26136167989005-Minecraft-Java-Edition-1-20-5-Armored-Paws)。按版本清单核对加载器与依赖。
-3. 将工具包 `SeaLink-Tools-1.2.1.zip` 中的 `SeaLink` 文件夹放到实例目录，与 `mods` 同级。脚本需要 Node.js 18 或更新版。`SeaLink-1.2.1-source.zip` 供查阅源码，安装时无需下载。
+3. 将工具包 `SeaLink-Tools-1.3.0-beta.zip` 中的 `SeaLink` 文件夹放到实例目录，与 `mods` 同级。脚本需要 Node.js 18 或更新版。`SeaLink-1.3.0-beta-source.zip` 供查阅源码，安装时无需下载。
 
 ## 第一次查询
 

@@ -4,6 +4,8 @@
 
 有个大致的想法就可以开始。通过 SeaLink，AI 能查看你已经建好的结构，和你一起设计建筑、规划红石机器和自动化产线。你可以自己动手，也可以授权 AI 逐块搭建、检查结果，再按你的反馈继续调整。[查看完整中文说明](README.zh-CN.md)
 
+**1.3.0 Beta** 加入批量建造、本地蓝图、区域检查和自动核验。同一座 71 块方亭的 MCP 请求与回复从 5,387 个 token 降到 172 个，已有本地 NBT 时为 56 个。[查看中文实测与下载](README.zh-CN.md)
+
 **Tell your AI assistant what you want to make in Minecraft and build it together.**
 
 Start with a rough idea. Describe how you want it to look or work, what materials you have and what you want to keep. Your assistant can inspect your existing build, work out dimensions and help you decide what to build first.
@@ -11,6 +13,33 @@ Start with a rough idea. Describe how you want it to look or work, what material
 Follow the plan yourself or let the assistant control your character to place blocks. As each section takes shape, the assistant can check it against the plan, trace a fault or adapt the design when you change your mind.
 
 SeaLink is a Minecraft Java client mod. It connects an AI assistant that can run local tools to your game, so the assistant can read block and player information and act with your permission.
+
+## What's new in 1.3.0 Beta
+
+This release updates **SeaLink Tools to 1.3.0 Beta** and **Windows Setup to 1.1 Beta**. If you already have the matching 1.2.1 client mod, update the tools and keep your JAR and binding.
+
+1. **Batch building.** Submit a block list or several boxes in one call. A local worker handles individual placements.
+2. **Local blueprints.** Preview a plan and choose its origin. Supported JSON and single-palette Java or Create NBT files stay on your computer.
+3. **Region inspection.** Pick two opposite corners and count blocks by type or state, including both boundaries. This works in read-only mode.
+4. **Automatic verification.** The worker checks all targets first, skips matches and refuses to start if a target is occupied by a different block. It reads back each placement and reports totals and up to five problem coordinates. A failure stops further work and leaves completed placements in place.
+
+Batch placement requires creative mode, operator privileges and control authorization. It supports selected solid vanilla building materials and cannot restore machine settings, containers or entities. [Blueprint formats and limits](docs/batch.md)
+
+### Token comparison for the same 71-block pavilion
+
+All three runs used Minecraft Java 1.21.1, NeoForge 21.1.256 and the same SeaLink 1.2.1 client mod in local sandboxes. Server-side checks matched the reference at all 150 positions, including 71 blocks and 79 air cells.
+
+| Build method | MCP calls | Request + reply | Total tokens | Saved vs. 1.2.1 | With one tool list | Time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.2.1 · Per-block placement and reads | 142 | 3,563 + 1,824 | **5,387** | — | 5,672 | 14.484 s |
+| 1.3.0 · 7 boxes in one call | 1 | 146 + 26 | **172** | **96.8%** | 771 | 21.531 s |
+| 1.3.0 · Existing local NBT | 1 | 30 + 26 | **56** | **99.0%** | 655 | 22.609 s |
+
+**What counts.** Each MCP tool call (name and arguments) and text reply was tokenized separately with `o200k_base`. Totals exclude tool discovery. Loading the full control tool list once adds 285 tokens in 1.2.1 or 599 in 1.3.0, bringing savings to **86.4%** and **88.5%** respectively. The NBT file was already on disk. No model was called. Design work, plan generation or transfer, chat history, reasoning, host overhead and optional progress messages are excluded. Actual AI costs vary by model and context.
+
+**Time in game.** All runs placed 71 blocks. Preflight checks raised game reads from 71 to 142 and the new runs took longer. The baseline uses a completed run and excludes a fixed 0.6 s wait between phases. A separate read-only scan of all 150 positions used 79 tokens and is excluded from construction totals.
+
+[Raw data for both tokenizers](docs/benchmarks/1.3.0-beta.csv) · [Download the offline chart](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Token-Comparison.html) · [Download transcripts and recount script](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Benchmark.zip)
 
 ## From design to construction and testing
 
@@ -25,10 +54,6 @@ SeaLink is a Minecraft Java client mod. It connects an AI assistant that can run
 | **Survey the area and check materials** | Read your dimension, coordinates, view direction and targeted block. Search loaded surroundings and inspect item types and counts across all nine hotbar slots. |
 | **Control your character** | With permission, move briefly, jump, turn, select a slot, place a held block or stop scripted movement. |
 
-## Local construction and inspection
-
-Submit blocks, boxes or a supported local NBT or JSON blueprint in one call. The worker checks targets, skips matches, places blocks and verifies them. The assistant gets a short summary with any exceptions. Inspect an inclusive region by block type or state. See [batch tools](docs/batch.md).
-
 ## You choose when the assistant can act
 
 **Read-only by default.** Inspection and planning need no control access. For MCP actions, enable control in the host and press Ctrl+F9 in the game. Press it again to revoke access. Use Cmd+F9 on macOS. Follow the server's automation rules.
@@ -39,7 +64,7 @@ Submit blocks, boxes or a supported local NBT or JSON blueprint in one call. The
 
 SeaLink runs on the client. You supply a local tool or compatible AI host. The mod uses local files, opens no listening port and needs no server mod or model key.
 
-[Choose a build](docs/compatibility.md) · [AI clients](docs/ai-clients.md) · [Token measurements](docs/tokens.md) · [Archived 1.2.0 Beta](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.0-beta)
+[Choose a build](docs/compatibility.md) · [AI clients](docs/ai-clients.md) · [Token measurements](docs/tokens.md) · [Archived 1.2.1 Beta](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta) · [Archived 1.2.0 Beta](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.0-beta)
 
 ## Downloads
 
@@ -47,9 +72,7 @@ SeaLink runs on the client. You supply a local tool or compatible AI host. The m
 
 If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
 
-**Local beta.** Use Setup 1.1 Beta or the Tools 1.3.0-beta archive delivered with this checkout. The public download links below still point to the previous release.
-
-**[Windows x64 installer](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [Manual installation bundle](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [All assets and checksums](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
+**[Windows x64 installer](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Setup-1.1-beta-x64.exe)** · [Full manual bundle](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-1.3.0-beta-full.zip) · [Tools only](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Tools-1.3.0-beta.zip) · [All assets and checksums](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.3.0-beta) · [AI installation guide](docs/ai-install.md)
 
 On Windows 10/11, select an installed PCL or HMCL profile, confirm its folder and install. For other launchers, analyze a ZIP or MRPACK and choose the installed game. Setup supports backups, undo and copying a read-only MCP configuration. It requires .NET Framework 4.8 and is unsigned. [Setup guide](installer/README.md)
 
@@ -64,7 +87,7 @@ Open `index.html` in the complete bundle and drop the launcher file `.minecraft/
 1. Match **both** your exact Minecraft version and loader in the [build table](docs/compatibility.md). Install exactly one SeaLink JAR in your client’s `mods` directory. Remove older versions of the same mod from this instance first. Use a dedicated instance per running client.
 2. Copy the `SeaLink` folder from `SeaLink-Tools-1.3.0-beta.zip` into the same instance root. The resulting `SeaLink/` and `mods/` directories should be siblings. The CLI and MCP server use [Node.js](https://nodejs.org/) 18+ and no npm dependencies.
 3. Enter a single-player world or a permitted multiplayer server. Close chat and menus. Bind the intended profile with **Ctrl+F8** (macOS **Cmd+F8**). Binding checks the game name and UUID. Use the in-game labels if keys have been remapped.
-4. Open a terminal in the instance’s `SeaLink` folder.
+4. Open a terminal in the instance’s `SeaLink` folder. If you use the portable Node.js runtime, replace `node` with `.\runtime\node.exe` in PowerShell from the `SeaLink` folder. Setup leaves the system PATH unchanged.
 
 ```sh
 node main.cjs status --fields online,control,ready
@@ -105,4 +128,3 @@ SeaLink makes **zero model calls**. When a host forwards text to an AI, a sample
 ## Development
 
 [Build and test instructions](docs/build.md) · [Release copy](publishing/) · [Rights and third-party notices](NOTICE.md). No account, cloud endpoint or model credential is needed for the local tests.
-

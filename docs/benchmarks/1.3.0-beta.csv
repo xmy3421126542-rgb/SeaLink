@@ -1,0 +1,9 @@
+﻿encoding,task,tool_calls,request,response,total,tools_list,plus_tools,game_builds,game_reads,seconds
+o200k_base,old,142,3563,1824,5387,285,5672,71,71,14.484
+o200k_base,boxes,1,146,26,172,599,771,71,142,21.531
+o200k_base,blueprint13,1,30,26,56,599,655,71,142,22.609
+o200k_base,inspect,1,30,49,79,599,678,0,150,15.0
+cl100k_base,old,142,3563,1824,5387,278,5665,71,71,14.484
+cl100k_base,boxes,1,146,26,172,586,758,71,142,21.531
+cl100k_base,blueprint13,1,31,26,57,586,643,71,142,22.609
+cl100k_base,inspect,1,30,49,79,586,665,0,150,15.0

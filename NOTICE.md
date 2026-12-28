@@ -1,6 +1,6 @@
 # Distribution notes / 分发说明
 
-SeaLink 1.2.1 & SeaLink Setup 1.0 · All Rights Reserved
+SeaLink Tools 1.3.0 Beta, SeaLink Client 1.2.1 & SeaLink Setup 1.1 Beta · All Rights Reserved
 
 The source is available for inspection. No open-source license has been granted. SeaLink is an independent project. Neither Mojang nor the named platforms endorse it.
 

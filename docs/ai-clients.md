@@ -1,5 +1,4 @@
-> **Tools 1.3.0 Beta**　使用本地交付的 1.1 Beta 安装器或新版六脚本工具包。[批量施工与区域检查](batch.md)通过 `sealink_batch` 调用。下文的 1.2.1 下载指引适用于旧版。
-> For the local beta, use the bundled Setup 1.1 or the six-script Tools 1.3.0-beta package. See [batch operations](batch.md). The public 1.2.1 links are historical.
+> **Tools 1.3.0 Beta** · [安装与升级 / Install and upgrade](ai-install.md) · [批量建造与区域检查 / Batch building and inspection](batch.md) · `sealink_batch`
 
 # 用 AI 客户端连接 SeaLink / Connecting AI clients
 
@@ -8,6 +7,10 @@ SeaLink 使用本机 Node.js 18+ 进程。支持本地 MCP 标准输入输出（
 Use a local host that can start a Node.js 18+ MCP process over stdio. A web chat that only accepts remote URLs cannot start this example. A DeepSeek host that handles function calls can use the adapter below.
 
 ## 先验证游戏端 / Check the game first
+
+安装器自带的便携版 Node.js 不会加入系统 PATH。使用便携版时，在 `SeaLink` 目录的 PowerShell 中把命令开头的 `node` 换成 `.\runtime\node.exe`。
+
+If you use the portable Node.js runtime, replace `node` with `.\runtime\node.exe` in PowerShell from the `SeaLink` folder. Setup leaves the system PATH unchanged.
 
 以下为默认按键。macOS 请把 Ctrl 换为 Cmd。已改键时以游戏内提示为准。  
 These are the default shortcuts. Use Cmd in place of Ctrl on macOS and follow the in-game hints after remapping.

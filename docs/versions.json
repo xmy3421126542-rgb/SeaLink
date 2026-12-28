@@ -206,7 +206,7 @@
     "requires": "21.1.256",
     "compiled": true,
     "staticChecks": "passed",
-    "gameTest": "pending"
+    "gameTest": "partial-sandbox"
   },
   {
     "mc": "1.21",

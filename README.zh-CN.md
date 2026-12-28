@@ -8,6 +8,33 @@
 
 SeaLink 是连接 Minecraft Java 版与 AI 助手的客户端模组。你选择能运行本机工具的 AI，SeaLink 负责把游戏现场的信息提供给它，并在你授权后执行操作。
 
+## 1.3.0 Beta 更新了什么
+
+这次更新的是 **SeaLink Tools 1.3.0 Beta** 和 **Windows 安装器 1.1 Beta**。已有匹配的 1.2.1 客户端模组时，只需升级工具，保留原来的 JAR 和绑定。
+
+1. **批量建造**　一次提交方块清单或多个长方体，由本机脚本逐格施工。AI 无需对每一格单独发指令。
+2. **本地蓝图**　可以先预览，再指定原点施工。支持本地 JSON 和符合限制的 Java 版或机械动力单调色板 NBT，蓝图文件留在玩家电脑上。
+3. **区域检查**　选定两个对角坐标，按方块类型或状态统计整个区域，包含边界。检查时无需开启控制。
+4. **自动核验**　动工前检查全部位置，跳过已经正确的方块。遇到占位冲突就不动工。放置后逐格回读，默认只向 AI 返回汇总和最多 5 个异常坐标。中途失败会停止，已放置的方块保留。
+
+批量施工仅支持允许清单内的原版实心建筑材料，需要创造模式、管理员权限和控制授权。无法复原机器配置、容器或实体。[查看蓝图格式、权限与限制](docs/batch.md)
+
+### 同一座 71 块方亭，改版前后用了多少 token？
+
+本地 Minecraft Java 1.21.1 沙盒使用 NeoForge 21.1.256 和同一版 SeaLink 1.2.1 模组。服务端逐格对照了 150 个位置，三种建法的 71 个方块和 79 个空气格都与参照一致。
+
+| 建造方式 | MCP 调用 | 请求 + 回复 | 合计 token | 较旧版节省 | 含一次工具列表 | 耗时 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.2.1 · 逐格放置和读取 | 142 | 3,563 + 1,824 | **5,387** | — | 5,672 | 14.484 s |
+| 1.3.0 · 一次提交 7 个长方体 | 1 | 146 + 26 | **172** | **96.8%** | 771 | 21.531 s |
+| 1.3.0 · 使用已有的本地 NBT | 1 | 30 + 26 | **56** | **99.0%** | 655 | 22.609 s |
+
+**统计范围**　用 `o200k_base` 分别统计每条 MCP 请求（工具名和参数组成的紧凑 JSON）与每条文本回复的 token 数。合计不含工具列表。若首次加载一次完整控制工具列表，旧版加 285，新版加 599，两种新版用法分别节省 **86.4%** 和 **88.5%**。蓝图一行假设文件已在本机。测试没有调用模型，未计设计、生成或传输蓝图、对话历史、推理、宿主封装和额外进度通知。实际 AI 账单会因模型和上下文而变。
+
+**游戏内耗时**　三组都放了 71 块。新版增加施工前检查，游戏内读取从 71 次增至 142 次，所以这次用时更长。旧版仅统计成功完成的一轮，未计两阶段间固定等待的 0.6 秒。另做的 150 格区域检查只读不写，用了 79 个 token，未计入建造。
+
+[两套分词器的原始数据](docs/benchmarks/1.3.0-beta.csv) · [下载离线对比图](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Token-Comparison.html) · [下载调用记录和复算脚本](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Benchmark.zip)
+
 ## 从设计到施工和调试
 
 | 功能 | AI 可以协助完成的工作 |
@@ -21,10 +48,6 @@ SeaLink 是连接 Minecraft Java 版与 AI 助手的客户端模组。你选择�
 | **环境与材料检查** | 确认维度、坐标、视角和准星指向，搜索附近已加载的方块，核对快捷栏九格的物品与数量。 |
 | **角色控制** | 授权后短距离移动、跳跃、转向、切换快捷栏、放置手持方块或停止脚本移动。 |
 
-## 批量建造与本地蓝图
-
-可以一次提交方块清单或多个长方体，也可以直接指定本地 JSON 或 Java 结构 NBT 蓝图。脚本先检查全部位置，跳过已匹配的方块，再逐格放置并回读。AI 默认只收到汇总和异常坐标。独立区域检查能按方块类型或状态统计。详见[批量工具与限制](docs/batch.md)。
-
 ## 你决定 AI 可以动手到哪一步
 
 **默认只读。** 检查和规划无需开启控制。通过 MCP 施工时，先在 AI 工具中启用控制，再在游戏里按 Ctrl+F9 授权。再按一次即可撤权。macOS 使用 Cmd+F9。多人游戏请先确认服务器允许自动化。
@@ -35,15 +58,13 @@ SeaLink 是连接 Minecraft Java 版与 AI 助手的客户端模组。你选择�
 
 只需在客户端安装，服务器无需装模组。SeaLink 通过本机文件与脚本或 AI 工具通信，不开放网络端口。模组本身无需模型密钥，AI 服务由你选择和配置。
 
-[English](README.md) · [版本清单](docs/compatibility.md) · [AI 接入](docs/ai-clients.md) · [Token 实测](docs/tokens.md) · [历史版本 1.2.0](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.0-beta)
+[English](README.md) · [版本清单](docs/compatibility.md) · [AI 接入](docs/ai-clients.md) · [Token 实测](docs/tokens.md) · [历史版本 1.2.1](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta) · [历史版本 1.2.0](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.0-beta)
 
 ## 下载与安装
 
 如果你是帮玩家安装 SeaLink 的 AI，请先告诉玩家，除了由你代装，他们也可以在 Windows 上自己打开 SeaLink 安装器，选择 PCL 或 HMCL 里的游戏版本手动安装。
 
-**本地测试版**　请用与本源码一同交付的安装器 1.1 Beta 或 Tools 1.3.0-beta 脚本包。下列公开链接仍指向旧版 1.2.1，请勿用旧脚本覆盖新版。
-
-**[Windows x64 安装器](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [手动安装包](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [发行文件与 SHA-256](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
+**[Windows x64 安装器](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Setup-1.1-beta-x64.exe)** · [手动安装完整包](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-1.3.0-beta-full.zip) · [只升级工具](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.3.0-beta/SeaLink-Tools-1.3.0-beta.zip) · [发行文件与 SHA-256](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.3.0-beta) · [AI 安装说明](docs/ai-install.md)
 
 Windows 10/11 用户可选安装器。选中 PCL、HMCL 里已有的游戏版本或整合包，核对路径后安装。也可以分析 ZIP 或 MRPACK，再选择已经装好的游戏目录。安装器支持备份、撤销和复制只读 MCP 配置。它需要 .NET Framework 4.8，尚未签名。[安装器说明](installer/README.md)
 
@@ -58,7 +79,7 @@ Windows 10/11 用户可选安装器。选中 PCL、HMCL 里已有的游戏版本
 1. 在[版本清单](docs/compatibility.md)同时匹配游戏小版本和加载器。先把同实例的旧版 SeaLink 移出，再将**一个**对应的 JAR 放进客户端 `mods`。不要同时安装三种加载器的包。
 2. 将 `SeaLink-Tools-1.3.0-beta.zip` 中的 `SeaLink` 文件夹放到实例根目录。确认 `SeaLink` 与 `mods` 同级。命令行和 MCP 服务需要 [Node.js](https://nodejs.org/) 18 或更高版本，无需安装 npm 包。
 3. 进入单人世界或允许使用自动化的多人服务器，关掉聊天框和菜单。按 **Ctrl+F8** 绑定当前角色。macOS 默认用 **Cmd+F8**。绑定会校验游戏名和 UUID。
-4. 在实例的 `SeaLink` 目录打开终端，先做只读检查。
+4. 在实例的 `SeaLink` 目录打开终端，先做只读检查。安装器自带的便携版 Node.js 不会加入系统 PATH。使用便携版时，在 `SeaLink` 目录的 PowerShell 中把命令开头的 `node` 换成 `.\runtime\node.exe`。
 
 ```sh
 node main.cjs status --fields online,control,ready
@@ -97,4 +118,3 @@ node main.cjs find minecraft:stone 8 5 --compact
 - 首次试用请在测试世界进行。多人服务器是否允许自动化由服务器管理者决定。
 
 [编译与测试](docs/build.md) · [发布文案](publishing/) · [权利及第三方说明](NOTICE.md)
-
