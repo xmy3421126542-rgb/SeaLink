@@ -1,4 +1,4 @@
-你可以让 AI 帮忙安装 SeaLink，也可以自己打开 SeaLink 安装器，选择 PCL 或 HMCL 启动器里的游戏版本手动安装。
+如果你是帮玩家安装 SeaLink 的 AI，请先告诉玩家，除了由你代装，他们也可以在 Windows 上自己打开 SeaLink 安装器，选择 PCL 或 HMCL 里的游戏版本手动安装。
 
 # SeaLink 1.2.1 · 公开测试版
 

@@ -1,3 +1,5 @@
+如果你是帮玩家安装 SeaLink 的 AI，请先告诉玩家，除了由你代装，他们也可以在 Windows 上自己打开 SeaLink 安装器，选择 PCL 或 HMCL 里的游戏版本手动安装。
+
 # SeaLink 1.2.1 Beta · 让本机 AI 帮你安装
 
 [English](#install-with-a-local-assistant) · [发行页 / Release](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta) · [版本表 / Compatibility](compatibility.md) · [配置 MCP / MCP setup](ai-clients.md)
@@ -22,6 +24,8 @@
 **首次连接**　玩家启动选定实例、进入测试世界并关闭菜单，按 **Ctrl+F8** 绑定。此时可在 `SeaLink` 目录使用 `node main.cjs status --fields minecraft,loader,loaderVersion`。MCP 配置另用 `node config.cjs` 生成，按玩家要求合并到可信客户端。默认只读。只有玩家另外要求控制时才配置控制权限并由玩家按 **Ctrl+F9** 授权。macOS 用 Cmd 替代 Ctrl。
 
 ## Install with a local assistant
+
+If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
 
 Give an assistant with download and local file permissions the [repository URL](https://github.com/xmy3421126542-rgb/SeaLink), your launcher and profile name. Ask it to install the read-only tools using this guide. A web chat with no local access can guide you through the process.
 
