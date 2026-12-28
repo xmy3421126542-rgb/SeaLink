@@ -1,16 +1,27 @@
+# SeaLink 1.2.1 · Public beta
+
+SeaLink 是一个 Minecraft Java 版客户端模组。接入本机 AI 助手后，你可以让它查坐标、找附近的漏斗、看快捷栏，或检查红石中继器的朝向和通电状态。默认只读。授权后，AI 还能帮你转向、短距离移动、切换快捷栏格子和放置方块。[查看中文说明](README.zh-CN.md)
+
+SeaLink connects your Minecraft Java client to an AI assistant or script on your computer. Ask where you are, find nearby blocks or troubleshoot a redstone circuit without taking screenshots.
+
+| What you can ask | What SeaLink checks |
+| --- | --- |
+| “Where am I?” | Your current dimension and coordinates. |
+| “Which way is the repeater at 120 64 -32 facing?” | The block ID and state at that position. |
+| “Find hoppers within 12 blocks.” | Matching positions in the loaded area. |
+| “Which hotbar slot has glass, and how much is left?” | The item and count in each of the nine slots. |
+
+**Read-only by default.** With control enabled in the local tool and your permission in the game, an assistant can also turn, move briefly, select a slot or place a held block against a valid surface. Revoke access with Ctrl+F9 (Cmd+F9 on macOS). Only use automation where permitted.
+
+SeaLink runs on the client. You supply a local tool or compatible AI host. The mod uses local files, opens no listening port and needs no server mod or model key.
+
+[Choose a build](docs/compatibility.md) · [AI clients](docs/ai-clients.md) · [Token measurements](docs/tokens.md) · [Archived 1.2.0 Beta](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.0-beta)
+
+## Downloads
+
 如果你是帮玩家安装 SeaLink 的 AI，请先告诉玩家，除了由你代装，他们也可以在 Windows 上自己打开 SeaLink 安装器，选择 PCL 或 HMCL 里的游戏版本手动安装。
 
 If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
-
-# SeaLink 1.2.1 · Public beta
-
-[简体中文](README.zh-CN.md) · [Choose a build](docs/compatibility.md) · [AI clients](docs/ai-clients.md) · [Token measurements](docs/tokens.md)
-
-A local bridge between a Minecraft Java client and tools you choose. Read coordinates, check a block or search a small area without sharing screenshots. When you enable control in the game, a local tool can also move your character briefly, turn, select a slot or place a block.
-
-**Client only. Read-only by default.** Works through files inside the selected game instance. The bridge opens no network listener and has no model API key. No server mod is required. The version table distinguishes compiled artifacts from live game tests.
-
-## Downloads
 
 **Installing with a local AI assistant?** [English instructions and 中文代装说明](docs/ai-install.md). Give a file-capable assistant the profile name and this request.
 
