@@ -8,6 +8,10 @@ A local bridge between a Minecraft Java client and tools you choose. Read coordi
 
 ## Downloads
 
+**Installing with a local AI assistant?** [English instructions and 中文代装说明](docs/ai-install.md). Give a file-capable assistant the profile name and this request.
+
+> Download SeaLink v1.2.1-beta from https://github.com/xmy3421126542-rgb/SeaLink and follow docs/ai-install.md for my PCL or HMCL profile “replace with profile name”. Verify the game directory, Minecraft version, loader and checksums. Back up old files and install one matching JAR and the local tools. Ask if several profiles match. Keep it read-only and leave the game closed.
+
 **[Windows x64 installer](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [Manual installation bundle](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [All assets and checksums](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
 
 On Windows 10/11, select an installed PCL or HMCL profile, confirm its folder and install. For other launchers, analyze a ZIP or MRPACK and choose the installed game. Setup supports backups, undo and copying a read-only MCP configuration. It requires .NET Framework 4.8 and is unsigned. [Setup guide](installer/README.md)

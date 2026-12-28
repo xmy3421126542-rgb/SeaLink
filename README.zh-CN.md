@@ -6,6 +6,10 @@ SeaLink 让本机工具读取 Minecraft Java 版中的坐标、方块和快捷�
 
 ## 下载与安装
 
+**想让 AI 代装？** 把下面这句话连同实例名发给能联网、读写本机文件的 AI。详见[代装步骤与校验](docs/ai-install.md)。
+
+> 请从 https://github.com/xmy3421126542-rgb/SeaLink 的 v1.2.1-beta 发行页下载 SeaLink，按照 docs/ai-install.md 安装到我的 PCL 或 HMCL 实例「填实例名」。请先确认实际游戏目录、小版本和加载器，校验下载文件，备份旧版，只装对应的一个模组和配套脚本。遇到多个候选先让我选。保持只读，不启动游戏。
+
 **[Windows x64 安装器](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-Setup-1.0-x64.exe)** · [手动安装包](https://github.com/xmy3421126542-rgb/SeaLink/releases/download/v1.2.1-beta/SeaLink-1.2.1-beta-full.zip) · [发行文件与 SHA-256](https://github.com/xmy3421126542-rgb/SeaLink/releases/tag/v1.2.1-beta)
 
 Windows 10/11 用户可选安装器。选中 PCL、HMCL 里已有的游戏版本或整合包，核对路径后安装。也可以分析 ZIP 或 MRPACK，再选择已经装好的游戏目录。安装器支持备份、撤销和复制只读 MCP 配置。它需要 .NET Framework 4.8，尚未签名。[安装器说明](installer/README.md)
