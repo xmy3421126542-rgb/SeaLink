@@ -1,0 +1,63 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
+}
+
+def mc = providers.gradleProperty('mc').getOrElse('1.21.1')
+def targets = [
+    '1.19', '1.19.1', '1.19.2', '1.19.3', '1.19.4',
+    '1.20', '1.20.1', '1.20.2', '1.20.3', '1.20.4', '1.20.5', '1.20.6',
+    '1.21', '1.21.1', '1.21.2', '1.21.3', '1.21.4', '1.21.5',
+    '1.21.6', '1.21.7', '1.21.8', '1.21.9', '1.21.10', '1.21.11'
+]
+if (!targets.contains(mc)) {
+    throw new GradleException("Choose a supported Minecraft version with -Pmc=... from ${targets}")
+}
+
+def jvm = (mc.startsWith('1.21') || mc in ['1.20.5', '1.20.6']) ? 21 : 17
+def common = new Properties()
+file('../gradle.properties').withInputStream { common.load(it) }
+group = 'local.sealink'
+version = common.mod_version
+base.archivesName = "sealink-fabric-${mc}"
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.18.4'
+}
+
+def generated = layout.buildDirectory.dir("generated/sources/${mc}")
+def python = providers.gradleProperty('python').getOrElse(
+        System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3')
+def prepareSources = tasks.register('prepareFabricSources', Exec) {
+    inputs.property('minecraft', mc)
+    inputs.file('sources.py')
+    inputs.files(fileTree('src') { include '**/*.java' })
+    inputs.files('../src/main/java/local/sealink/LocalAccess.java', '../src/main/java/local/sealink/Protocol.java')
+    outputs.dir(generated)
+    commandLine python, 'sources.py', mc, generated.get().asFile
+}
+
+sourceSets.main.java.setSrcDirs([prepareSources])
+sourceSets.main.resources {
+    srcDir '../src/main/resources'
+    exclude 'META-INF/**'
+}
+
+tasks.named('processResources') {
+    def values = [mod_version: project.version, minecraft_version: mc, java_level: jvm]
+    inputs.properties(values)
+    filesMatching(['fabric.mod.json', 'sealinkmain.mixins.json']) {
+        expand(values)
+    }
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = jvm
+}
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

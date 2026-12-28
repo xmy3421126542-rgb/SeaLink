@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "local.sealink.mixin",
+  "compatibilityLevel": "JAVA_${java_level}",
+  "client": [
+    "ClientTickMixin",
+    "KeyboardMixin",
+    "MovementMixin",
+    "HudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

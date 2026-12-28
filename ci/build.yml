@@ -1,0 +1,58 @@
+name: SeaLink · NeoForge 1.21.1
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test the CLI
+        run: |
+          node SeaLink/main.cjs --help
+          node tests/cli.test.cjs
+          node tests/mcp.test.cjs
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test local access and protocol rules
+        run: |
+          javac --release 17 -encoding UTF-8 -d build/test \
+            src/main/java/local/sealink/LocalAccess.java \
+            src/main/java/local/sealink/Protocol.java tests/java/AccessTest.java
+          java -cp build/test local.sealink.AccessTest
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Build the NeoForge client
+        run: sh ./gradlew --no-daemon build
+      - name: Check the JAR
+        run: |
+          python3 - <<'PY'
+          import pathlib, tomllib, zipfile
+          props = dict(line.split("=", 1) for line in pathlib.Path("gradle.properties").read_text().splitlines() if "=" in line)
+          version = props["mod_version"]
+          with zipfile.ZipFile(f"build/libs/sealink-main-{version}.jar") as jar:
+              mod = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode())["mods"][0]
+              assert mod["modId"] == "sealinkmain" and mod["version"] == version
+              for name in ("MainLink", "LocalAccess", "Protocol"):
+                  assert jar.read(f"local/sealink/{name}.class")[:8] == bytes.fromhex("cafebabe00000041")
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sealink-neoforge-1.21.1
+          path: build/libs/sealink-main-*.jar
+          if-no-files-found: error

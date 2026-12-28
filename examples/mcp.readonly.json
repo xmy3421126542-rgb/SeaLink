@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sealink": {
+      "command": "node",
+      "args": ["/absolute/path/to/SeaLink/mcp.cjs"]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "key.categories.sealinkmain": "SeaLink",
+  "key.sealinkmain.bind": "绑定当前角色（只读）",
+  "key.sealinkmain.control": "开启或关闭本机控制",
+  "sealinkmain.unbound": "SeaLink 1.2.1 · 按 %s 绑定当前角色。首次连接仅允许本机查询。",
+  "sealinkmain.bound": "SeaLink 1.2.1 · 此角色已绑定，权限未变。",
+  "sealinkmain.invalid": "绑定文件异常，连接已停用。请退出游戏，检查 SeaLink 目录下的 owner.txt 和 owner.uuid。",
+  "sealinkmain.mismatch": "当前角色与绑定信息不符，连接已停用。",
+  "sealinkmain.paused": "连接已暂停。可使用本机 SeaLink 工具恢复连接。",
+  "sealinkmain.readonly": "SeaLink 1.2.1 · 绑定成功，当前只读。需要让本机工具控制角色时，按 %s 授权。",
+  "sealinkmain.conflict": "绑定和控制共用了同一快捷键。请在控制设置中为它们分配不同的按键。",
+  "sealinkmain.blocked": "未开启控制。请确认 SeaLink 已恢复连接，且角色可以自由活动。",
+  "sealinkmain.enabled": "SeaLink 1.2.1 · 本机工具可以控制角色。按 %s 立即撤销授权。",
+  "sealinkmain.disabled": "SeaLink 1.2.1 · 已撤销控制权限，恢复只读。",
+  "sealinkmain.failed": "控制已关闭。请检查角色名、绑定文件和目录写入权限。",
+  "sealinkmain.unavailable": "本机连接不可用，控制已关闭。请检查 SeaLink 目录及其读写权限。",
+  "sealinkmain.hud": "SeaLink 1.2.1 · 控制已开启  |  按 %s 撤权"
+}

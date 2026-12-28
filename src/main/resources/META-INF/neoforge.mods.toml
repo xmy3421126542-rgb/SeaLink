@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="sealinkmain"
+version="1.2.1"
+displayName="SeaLink Main"
+description="Client-side bridge to the local SeaLink CLI. Bind a profile with Ctrl+F8. Use Ctrl+F9 to toggle control for the current session."
+
+[[dependencies.sealinkmain]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.sealinkmain]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.256,21.2)"
+ordering="NONE"
+side="CLIENT"

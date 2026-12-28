@@ -1,0 +1,22 @@
+SeaLink %%VERSION%%    /    Minecraft Java    /    Beta
+
+进入世界后关闭菜单，按 Ctrl+F8 绑定当前玩家。初始为只读。
+在此目录打开终端，使用以下命令。如果安装了便携运行时，请将 node 改成 .\runtime\node.exe
+
+  node main.cjs status --fields minecraft,loader,loaderVersion
+  node main.cjs ping --fields x,y,z
+  node config.cjs
+
+最后一条打印只读 MCP 配置。将 sealink 项合并到支持本机 stdio 的 Claude、Gemini CLI 或 DeepSeek 宿主中。
+控制时用 node config.cjs --allow-control 生成新配置，重启宿主，按 Ctrl+F9 授权。再按一次可撤权。
+本机程序在授权期间可提交操作。不要分享 owner.txt、owner.uuid、link 或生成的配置。
+DeepSeek 本地函数调用适配器在 examples 目录。脚本不直接联系任何 AI 服务。
+安装器支持撤销最近安装。请在退出游戏后执行。
+
+Close menus and press Ctrl+F8 in-world to bind in read-only mode. Run the commands above here.
+Replace node with .\runtime\node.exe when using the private runtime. Merge the printed sealink section
+into a trusted local MCP host. To allow actions, use node config.cjs --allow-control, reload the host,
+then press Ctrl+F9 in game. Press again to revoke. Keep instance data and generated configurations private.
+Local programs with access to this folder can act while control is enabled. Follow the server's rules.
+Close the game before using the installer's undo feature.
+
