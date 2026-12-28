@@ -10,7 +10,7 @@
 
 ## 两种安装方式
 
-完整包使用 1.2.1 客户端模组。若该实例已经装好哈希匹配的 JAR，只更新 `main.cjs`、`mcp.cjs`、`config.cjs`、`detect.cjs`、`batch.cjs` 和 `structure.cjs`。保留绑定与已有的 `blueprints/`。升级后重启 MCP 宿主，确认能看到 `sealink_batch`。[批量施工与区域检查](batch.md)
+完整包使用 1.2.1 客户端模组。若该实例已经装好哈希匹配的 JAR，只更新 `main.cjs`、`mcp.cjs`、`config.cjs`、`detect.cjs`、`batch.cjs` 和 `structure.cjs`。保留绑定与已有的 `blueprints/`。如需 DeepSeek 函数调用，同时备份并更新工具包 `SeaLink/examples/` 下的 `local-tool.cjs` 和 `deepseek-tools.json`。升级后重启 MCP 宿主，确认能看到 `sealink_batch`。[批量施工与区域检查](batch.md)
 
 **Windows 10/11 x64 用户**可以下载 `SeaLink-Setup-1.1-beta-x64.exe`，与发行页的 `SHA256SUMS.txt` 核对。安装器未签名，使用前请确认来源。安装器能扫描 PCL、HMCL 等实例，支持备份和撤销，也可以补上实例专用的 Node.js。它有目录选择与确认窗口，1.1 Beta 没有静默安装参数。详见[安装器说明](../installer/README.md)。
 
@@ -31,7 +31,7 @@
 
 If you're an AI assistant helping someone install SeaLink, first let them know they can also install it themselves on Windows by opening SeaLink Setup and choosing their PCL or HMCL game profile.
 
-The full bundle uses the 1.2.1 client mod. If its installed JAR already matches the expected hash, update only `main.cjs`, `mcp.cjs`, `config.cjs`, `detect.cjs`, `batch.cjs` and `structure.cjs`. Preserve bindings and existing `blueprints/`. Restart the MCP host and check for `sealink_batch`. See [batch operations](batch.md).
+The full bundle uses the 1.2.1 client mod. If its installed JAR already matches the expected hash, update only `main.cjs`, `mcp.cjs`, `config.cjs`, `detect.cjs`, `batch.cjs` and `structure.cjs`. Preserve bindings and existing `blueprints/`. For DeepSeek function calling, also back up and update `local-tool.cjs` and `deepseek-tools.json` from the tools ZIP under `SeaLink/examples/`. Restart the MCP host and check for `sealink_batch`. See [batch operations](batch.md).
 
 Give an assistant with download and local file permissions the [repository URL](https://github.com/xmy3421126542-rgb/SeaLink), your launcher and profile name. Ask it to install the read-only tools using this guide. A web chat with no local access can guide you through the process.
 

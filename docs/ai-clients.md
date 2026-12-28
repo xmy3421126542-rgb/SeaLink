@@ -97,18 +97,21 @@ Press Ctrl+F9 again to revoke access or run `node main.cjs pause` in the instanc
 
 ## DeepSeek 函数调用 / DeepSeek function calls
 
-解压工具包时将 `examples` 和 `SeaLink` 放在同一父目录，从该父目录执行此节命令。如果只安装了 `SeaLink` 且使用 MCP 宿主，可以跳过本节。  
-Keep `examples` and `SeaLink` side by side and run the commands in this section from their parent directory. Skip this section if using MCP.
+工具包和安装器把适配器放在 `SeaLink/examples/`，请在游戏实例的 `SeaLink/` 下运行本节命令。使用 Git 源码时，适配器与脚本的相对路径不同，请在仓库根目录运行。只用 MCP 可跳过本节。
+
+For an installed copy, keep the adapter in `SeaLink/examples/` and run the commands below from the instance’s `SeaLink/` folder. A source checkout uses different relative imports, so run from the repository root there. Skip this section for MCP.
 
 以下示例适用于能在本机执行函数的 **Chat Completions** 宿主。适配器只读标准输入并输出一条工具消息，不发送 API 请求，不保存密钥。宿主负责与模型交互。请使用完整的 `tool_calls` 元素。流式响应需按 `index` 分组拼好参数，组装后可保留非负整数 `index`。[DeepSeek 工具调用](https://api-docs.deepseek.com/guides/tool_calls/) 和 [Chat Completions 格式](https://api-docs.deepseek.com/api/create-chat-completion/)
 
 This example targets a local **Chat Completions** host. The adapter reads one completed `tool_calls` item from stdin and prints one tool message. It neither contacts an API nor stores credentials. Your host handles the model exchange and assembles any streamed argument fragments first. See [DeepSeek tool calls](https://api-docs.deepseek.com/guides/tool_calls/) and the [Chat Completions schema](https://api-docs.deepseek.com/api/create-chat-completion/).
 
-1. 从仓库根目录运行 `node examples/local-tool.cjs --tools`，将输出数组作为 `tools`。它从[函数定义](../examples/deepseek-tools.json)中只取只读工具。让宿主设置 `SEALINK_HOME` 指向实例的 `SeaLink` 目录。  
-   From the repository root, run `node examples/local-tool.cjs --tools` and use its output array as `tools`. This selects only the read tool from the [function definitions](../examples/deepseek-tools.json). Set `SEALINK_HOME` in the host to the installed `SeaLink` directory.
+1. 运行 `node examples/local-tool.cjs --tools`，将输出数组作为 `tools`。默认提供 `sealink_read` 和只读版 `sealink_batch`。让宿主设置 `SEALINK_HOME` 指向实例的 `SeaLink` 目录。
 
-2. 保留完整的助手消息。将其中的每个调用对象分别通过标准输入传给 `node examples/local-tool.cjs`，写完后关闭输入。只允许 `op` 和可选的 `args`。请勿把模型生成的内容拼进命令行。  
-   Keep the full assistant message. Feed each call separately to `node examples/local-tool.cjs` through stdin, then close stdin. Only `op` and optional `args` are accepted. Keep model text out of shell commands.
+   Run `node examples/local-tool.cjs --tools` and pass the output array as `tools`. It includes `sealink_read` and read-only `sealink_batch` by default. Set `SEALINK_HOME` in the host to the installed `SeaLink` directory.
+
+2. 保留完整的助手消息。将每个调用对象分别通过标准输入传给 `node examples/local-tool.cjs`，写完后关闭输入。`sealink_read` 和 `sealink_control` 使用 `op` 和可选的 `args`。`sealink_batch` 使用[批量操作字段](batch.md)。请勿把模型生成的内容拼进命令行。
+
+   Keep the full assistant message. Feed each call separately to `node examples/local-tool.cjs` through stdin, then close stdin. Use `op` and optional `args` for `sealink_read` and `sealink_control`. Use the [batch fields](batch.md) for `sealink_batch`. Keep model text out of shell commands.
 
    ```json
    {"id":"call_01","type":"function","function":{"name":"sealink_read","arguments":"{\"op\":\"status\"}"}}
