@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>SeaLink 1.2.0 | 版本选择</title>
+<style>
+:root{--ink:#112f36;--muted:#466064;--line:#c3d2ce;--teal:#006861;--foam:#a3f3ca;--white:#fffefa;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f4ed;font:16px/1.6 "Avenir Next","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+html[lang=en] .zh,html[lang=zh-CN] .en,[hidden]{display:none!important}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--teal);text-underline-offset:4px;text-decoration-thickness:1px}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #e5842a;outline-offset:4px}
+code,.mono{font: .9em/1.55 var(--mono);overflow-wrap:anywhere}
+.wrap{max-width:1120px;padding:0 36px;margin:auto}
+header,footer,.brand,.lang,.actions,.files{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{padding:23px 0;border-bottom:1px solid var(--line)}
+.brand{gap:12px;font-size:23px;font-weight:800;letter-spacing:-.8px}
+.brand b{display:block;width:26px;height:7px;background:var(--teal);box-shadow:6px -9px var(--ink),-6px 9px #4ab696;margin:0 5px}
+.brand small{font:bold 12px var(--mono);letter-spacing:0;border:1px solid var(--line);padding:5px 7px}
+.lang{gap:3px;background:#e0e8e1;padding:3px;border-radius:7px}
+.lang button{background:none;border:none;border-radius:5px;font-size:14px;padding:6px 12px;font-weight:600}
+.lang [aria-pressed=true]{background:var(--white);box-shadow:0 1px 3px #153d3826}
+.intro{padding:42px 0 30px}
+.kicker{font:bold 12px/1.4 var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(31px,4vw,47px);letter-spacing:-.04em;line-height:1.14;margin:10px 0 15px}
+.intro p:last-child{color:var(--muted)}
+.detect{border:1px dashed #8dac9f;border-radius:11px;padding:14px 18px;margin-bottom:17px;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;background:#e9f0e9}
+.detect[data-drag=true]{border-color:var(--teal);background:#d4f4e3}
+.detect button{color:var(--teal);background:var(--white);border:1px solid #8dac9f;border-radius:7px;padding:8px 14px;font-size:15px;font-weight:700}
+.detect button:hover{border-color:var(--teal)}
+.detect p{font-size:14px;color:var(--muted);min-width:0;flex:1 1 330px}
+.detect code{display:block}
+#detectStatus{flex-basis:100%;color:var(--teal);font-weight:600}
+#detectStatus[data-warning=true]{color:#884513}
+.panel{display:grid;grid-template-columns:1fr 1fr;background:var(--white);border-radius:15px;overflow:hidden;box-shadow:0 0 0 1px #163c361a,0 13px 30px #183d3609}
+.selection,.result{padding:32px 36px;min-width:0}
+label,.legend{display:block;font-weight:700;margin-bottom:10px}
+.num{color:var(--teal);font:bold 14px var(--mono);padding-right:11px}
+select,.loader{border-radius:7px;border:1px solid #9cb1ad;background:var(--white);min-height:50px;font-weight:600}
+select{display:block;padding:10px 13px;width:100%;margin-bottom:24px}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.loader{padding:8px 3px;font-size:15px;transition:background .15s}
+.loader:not(:disabled):hover{border-color:var(--teal);background:#e3f4eb}
+.loader[aria-pressed=true]{border:2px solid var(--teal);background:#d4f4e3;color:#005b52}
+.loader:disabled{cursor:not-allowed;background:#f0f2ee;color:#707d7b;border-color:#d7dfdc}
+.hint{color:var(--muted);font-size:14px;margin-top:13px}
+.result{background:var(--ink);color:#f7fff7;position:relative}
+.result .kicker{color:var(--foam)}
+.result h2{font-size:25px;letter-spacing:-.02em;margin:10px 0;line-height:1.35}
+.result p,.result summary{color:#c3dcd6;font-size:14px}
+.result .mono{color:#d0ebe5;display:block;margin:10px 0 16px;user-select:all}
+.facts{display:flex;gap:26px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+dt{color:#acceca;font-size:13px}dd{font-weight:700;overflow-wrap:anywhere}
+.download{display:flex;justify-content:space-between;align-items:center;background:var(--foam);color:var(--ink);padding:12px 17px;text-decoration:none;border-radius:7px;margin:15px 0 10px;font-weight:800}
+.download:after{content:"↓";font:bold 22px var(--mono)}
+.download:hover{background:#c4ffe1}
+.download:not([href]){background:#2a4850;color:#b1c8c8}
+summary{cursor:pointer}
+.empty{min-height:123px}
+.setup{padding:35px 0 30px}
+.setup h2{font-size:24px;letter-spacing:-.5px}
+ol{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:15px 0 0}
+li{border-top:1px solid #a6bab4;padding:16px 0 0;min-width:0}
+li h3{font-size:17px;margin-bottom:6px}
+li p,footer{color:var(--muted);font-size:14px}
+li a{display:inline-block;margin-top:9px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+footer{padding:19px 0 30px;gap:15px;border-top:1px solid var(--line);flex-wrap:wrap}
+.files{gap:20px;flex-wrap:wrap}
+@media(max-width:800px){.wrap{padding:0 22px}.panel,ol{grid-template-columns:1fr}.selection,.result{padding:25px}.intro{padding:28px 0 22px}.empty{min-height:0}ol{gap:17px}li{padding-top:12px}}
+@media(max-width:440px){.wrap{padding:0 15px}.brand{font-size:20px;gap:7px}.brand small{font-size:10px;padding:4px}.lang button{font-size:13px;padding:5px 8px}.selection,.result{padding:20px}.loader{font-size:14px}.choices{gap:5px}.files{gap:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><b aria-hidden="true"></b>SeaLink <small>1.2.0 BETA</small></div>
+  <div class="lang"><button id="zh" lang="zh-CN" aria-pressed="true">中文</button><button id="en" lang="en" aria-pressed="false">English</button></div>
+</header>
+<main>
+  <section class="intro">
+    <p class="kicker">Minecraft Java Edition &nbsp; / &nbsp; <span class="zh">客户端</span><span class="en">Client</span></p>
+    <h1><span class="zh">为你的游戏实例选择模组</span><span class="en">Find your SeaLink build</span></h1>
+    <p><span class="zh">本次为测试版。下列构建已通过编译，尚未进行游戏实机验证。每个实例只安装一个 SeaLink JAR。</span><span class="en">Beta builds have compiled successfully. Live gameplay is untested. Install only one SeaLink JAR per instance.</span></p>
+  </section>
+  <section id="dropzone" class="detect">
+    <input hidden type="file" id="instance" accept=".json,application/json">
+    <button id="pick" aria-describedby="where"><span class="zh">选择版本 JSON 自动识别</span><span class="en">Detect from version JSON</span></button>
+    <p id="where">
+      <span class="zh">也可拖入单个版本文件。只在本机读取，无需账号或整个目录。<code>.minecraft/versions/实例名/实例名.json</code></span>
+      <span class="en">Or drop one version file here. Read locally. No account or folder access needed.<code>.minecraft/versions/instance/instance.json</code></span>
+    </p>
+    <p id="detectStatus" role="status" aria-live="polite" hidden></p>
+  </section>
+  <div class="panel">
+    <section class="selection">
+      <label for="mc"><span class="num">01</span><span class="zh">游戏版本</span><span class="en">Game version</span></label>
+      <select id="mc"></select>
+      <div class="legend" id="label"><span class="num">02</span><span class="zh">模组加载器</span><span class="en">Mod loader</span></div>
+      <div role="group" aria-labelledby="label" class="choices">
+        <button class="loader" disabled aria-pressed="false">Fabric</button>
+        <button class="loader" disabled aria-pressed="false">Forge</button>
+        <button class="loader" disabled aria-pressed="false">NeoForge</button>
+      </div>
+      <p class="hint"><span class="zh">按启动器中显示的完整版本选择。灰色选项不可用。</span><span class="en">Match the full version shown in your launcher. Grey choices are unavailable.</span>
+        <a href="docs/compatibility.md"><span class="zh">版本清单</span><span class="en">Compatibility</span></a>
+      </p>
+    </section>
+    <section class="result" aria-live="polite" aria-atomic="true">
+      <div class="kicker"><span class="zh">安装文件</span><span class="en">Your build</span></div>
+      <div class="empty" id="empty">
+        <h2 id="prompt"></h2>
+        <p><span class="zh">确认两项信息后，这里会显示对应的 JAR 文件、Java 版本和校验值。</span><span class="en">Choose both values to see the matching JAR, Java version and checksum.</span></p>
+      </div>
+      <div id="match" hidden>
+        <h2 id="identity"></h2>
+        <dl class="facts">
+          <div><dt>Java</dt><dd id="java"></dd></div>
+          <div><dt><span class="zh">建议加载器版本</span><span class="en">Loader version</span></dt><dd id="requires"></dd></div>
+        </dl>
+        <code class="mono" id="filename"></code>
+      </div>
+      <a class="download" id="jar" aria-disabled="true"><span class="zh">下载模组 JAR</span><span class="en">Download JAR</span></a>
+      <details id="digest" hidden><summary>SHA-256</summary><code class="mono" id="hash"></code></details>
+    </section>
+  </div>
+  <section class="setup">
+    <h2><span class="zh">安装与首次连接</span><span class="en">Install and connect</span></h2>
+    <ol>
+      <li><h3><span class="num">01</span><span class="zh">安装客户端模组</span><span class="en">Install the client mod</span></h3>
+        <p><span class="zh">退出游戏，移走旧版 SeaLink，把选中的 JAR 放到实例的 <code>mods</code> 文件夹。服务器无需安装。</span><span class="en">Exit the game, remove old SeaLink builds and put the selected JAR in the instance’s <code>mods</code> folder. The server needs no installation.</span></p></li>
+      <li><h3><span class="num">02</span><span class="zh">解压配套工具</span><span class="en">Extract the tools</span></h3>
+        <p><span class="zh">把压缩包中的 <code>SeaLink</code> 文件夹放在 <code>mods</code> 旁边。脚本需要 Node.js 18 或更新版。</span><span class="en">Place the archive’s <code>SeaLink</code> folder next to <code>mods</code>. Scripts require Node.js 18 or later.</span></p>
+        <a href="SeaLink-Tools-1.2.0.zip" download>SeaLink-Tools-1.2.0.zip ↓</a></li>
+      <li><h3><span class="num">03</span><span class="zh">绑定角色，先试只读</span><span class="en">Bind in read-only mode</span></h3>
+        <p><span class="zh">进入世界后按 Ctrl+F8（macOS 用 Cmd+F8）。在 <code>SeaLink</code> 目录运行 <code>node main.cjs status</code> 检查连接。</span><span class="en">Press Ctrl+F8 in a world (Cmd+F8 on macOS). Run <code>node main.cjs status</code> from <code>SeaLink</code> to check the link.</span></p></li>
+    </ol>
+  </section>
+</main>
+<footer>
+  <span><span class="zh">离线安装包 · 默认只读</span><span class="en">Offline package · Read-only by default</span></span>
+  <nav class="files">
+    <a href="docs/ai-clients.md"><span class="zh">AI 客户端接入</span><span class="en">AI clients</span></a>
+    <a href="docs/tokens.md"><span class="zh">Token 用量</span><span class="en">Token counts</span></a>
+    <a href="SeaLink-1.2.0-source.zip" download><span class="zh">源码 ZIP ↓</span><span class="en">Source ZIP ↓</span></a>
+  </nav>
+</footer>
+<noscript>请启用 JavaScript，或直接查看版本清单。 Enable JavaScript or open the compatibility list.</noscript>
+</div>
+<script type="application/json" id="manifest">__MANIFEST__</script>
+<script>
+__DETECTOR__
+</script>
+<script>
+'use strict'
+const byId = id => document.getElementById(id)
+const mc = byId('mc')
+const loaders = Array.from(document.querySelectorAll('.loader'))
+const jar = byId('jar')
+const entries = JSON.parse(byId('manifest').textContent).filter(item =>
+  typeof item.mc === 'string' && loaders.some(btn => btn.textContent === item.loader) &&
+  /^mods\/[A-Za-z0-9_-]+\/[A-Za-z0-9_.+-]+\.jar$/.test(item.file))
+const versions = [...new Set(entries.map(item => item.mc))].sort((a,b) => b.localeCompare(a,'en',{numeric:true}))
+let english = false
+let selected = ''
+const say = (zh,en) => english ? en : zh
+const input = byId('instance')
+const zone = byId('dropzone')
+const notice = byId('detectStatus')
+let pendingRead = 0
+let detection = null
+
+function manual() {
+  pendingRead++
+  detection = null
+  byId('digest').open = false
+}
+
+async function identify(files) {
+  const ticket = ++pendingRead
+  mc.value = ''
+  selected = ''
+  byId('digest').open = false
+  detection = ['正在本机读取版本文件…','Reading the version file locally…']
+  render()
+  try {
+    if (files.length !== 1 || files[0].size > 4194304 || !/\.json$/i.test(files[0].name)) throw Error()
+    const text = await files[0].text()
+    if (ticket !== pendingRead) return
+    const info = detectInstance(text)
+    const version = /^\d+\.\d+(?:\.\d+)?$/.test(info.mc) ? info.mc : ''
+    const loader = loaders.some(btn => btn.textContent === info.loader) ? info.loader : ''
+    if (info.reason === 'conflict') {
+      detection = ['版本文件中的信息有冲突，请按启动器手动选择。','Conflicting details. Choose both values manually from your launcher.',true]
+    } else if (info.reason === 'ok' || info.reason === 'partial') {
+      if (versions.includes(version)) mc.value = version
+      if (info.reason === 'ok' && entries.some(row => row.mc === version && row.loader === loader)) {
+        selected = loader
+        detection = ['已匹配 Minecraft ' + version + ' · ' + loader + '。可在下方手动更改。',
+          'Matched Minecraft ' + version + ' · ' + loader + '. You can change the selection below.']
+      } else if (version && (!mc.value || loader)) {
+        const label = (version + ' ' + loader).trim()
+        detection = ['当前安装包没有适用于 ' + label + ' 的构建。请核对实例后手动选择。',
+          'No matching build for ' + label + '. Check the instance before selecting manually.',true]
+      } else if (mc.value) {
+        detection = ['已识别 Minecraft ' + version + '，请手动选择加载器。','Detected Minecraft ' + version + '. Select the loader manually.',true]
+      } else {
+        detection = ['未识别出完整游戏版本，请手动选择版本和加载器。','Missing game version. Choose the version and loader manually.',true]
+      }
+    } else throw Error()
+  } catch {
+    if (ticket !== pendingRead) return
+    detection = ['无法识别。请选择单个版本 JSON 文件，或在下方手动选择。','Could not detect a build. Choose one version JSON file or select manually below.',true]
+  }
+  render()
+}
+
+function render() {
+  notice.hidden = !detection
+  notice.textContent = detection ? say(detection[0],detection[1]) : ''
+  notice.setAttribute('data-warning',String(!!detection?.[2]))
+  const available = entries.filter(item => item.mc === mc.value)
+  for (const btn of loaders) {
+    btn.disabled = !available.some(item => item.loader === btn.textContent)
+    btn.setAttribute('aria-pressed', String(selected === btn.textContent))
+  }
+  const item = available.find(row => row.loader === selected)
+  byId('empty').hidden = !!item
+  byId('match').hidden = byId('digest').hidden = !item
+  jar.setAttribute('aria-disabled', String(!item))
+  if (!item) {
+    jar.removeAttribute('href')
+    jar.removeAttribute('download')
+    byId('prompt').textContent = !versions.length ? say('没有可用构建','No builds available') :
+      mc.value ? say('请选择加载器','Choose a loader') : say('请先选择游戏版本','Choose a version first')
+    return
+  }
+  byId('identity').textContent = item.loader + '  /  ' + item.mc
+  byId('requires').textContent = item.requires
+  byId('java').textContent = item.java
+  byId('hash').textContent = item.sha256
+  byId('filename').textContent = jar.download = item.file.split('/').pop()
+  jar.setAttribute('href',item.file)
+}
+
+function language(en) {
+  english = en
+  document.documentElement.lang = en ? 'en' : 'zh-CN'
+  document.title = 'SeaLink 1.2.0 | ' + say('版本选择','Build selector')
+  byId('zh').setAttribute('aria-pressed',String(!en))
+  byId('en').setAttribute('aria-pressed',String(en))
+  mc.options[0].textContent = say('请选择 Minecraft 版本','Select a Minecraft version')
+  render()
+}
+mc.add(new Option('', ''))
+for (const version of versions) mc.add(new Option('Minecraft ' + version,version))
+mc.addEventListener('change', () => {
+  manual()
+  selected = ''
+  render()
+})
+for (const btn of loaders) btn.addEventListener('click', () => {
+  manual()
+  selected = btn.textContent
+  render()
+})
+byId('pick').addEventListener('click', () => input.click())
+input.addEventListener('change', () => {
+  const files = Array.from(input.files)
+  input.value = ''
+  if (files.length) void identify(files)
+})
+zone.addEventListener('dragover', event => {
+  event.preventDefault()
+  zone.setAttribute('data-drag','true')
+})
+zone.addEventListener('dragleave', () => zone.removeAttribute('data-drag'))
+zone.addEventListener('drop', event => {
+  event.preventDefault()
+  zone.removeAttribute('data-drag')
+  void identify(Array.from(event.dataTransfer.files))
+})
+byId('zh').addEventListener('click', () => language(false))
+byId('en').addEventListener('click', () => language(true))
+language(false)
+</script>
+</body>
+</html>

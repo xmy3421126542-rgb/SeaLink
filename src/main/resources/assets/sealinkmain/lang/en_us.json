@@ -1,0 +1,18 @@
+{
+  "key.categories.sealinkmain": "SeaLink",
+  "key.sealinkmain.bind": "Bind this player (read-only)",
+  "key.sealinkmain.control": "Toggle local control",
+  "sealinkmain.unbound": "Press %s to bind this player for read-only access on this computer.",
+  "sealinkmain.bound": "This player is already bound. No settings changed.",
+  "sealinkmain.invalid": "Invalid binding files. Quit the game and check owner.txt and owner.uuid in SeaLink.",
+  "sealinkmain.mismatch": "This player does not match the saved binding. SeaLink is inactive.",
+  "sealinkmain.paused": "SeaLink is paused. Resume it using the local SeaLink tools.",
+  "sealinkmain.readonly": "Player bound. Read-only access is active. Press %s to allow local control.",
+  "sealinkmain.conflict": "Both SeaLink actions use the same shortcut. Assign different keys in Controls.",
+  "sealinkmain.blocked": "Control is off. Resume SeaLink and make sure the player can move freely.",
+  "sealinkmain.enabled": "Local scripts can now control this player. Press %s to turn off control.",
+  "sealinkmain.disabled": "Control is off. Read-only access restored.",
+  "sealinkmain.failed": "Control is off. Check the player name, binding files and folder permissions.",
+  "sealinkmain.unavailable": "Local link unavailable. Control is off. Check the SeaLink folder and its permissions.",
+  "sealinkmain.hud": "SeaLink  |  Local control ON  |  %s to turn off"
+}

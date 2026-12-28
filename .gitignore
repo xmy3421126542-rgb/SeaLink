@@ -1,0 +1,36 @@
+# Build products, launch directories and local game files
+.gradle/
+build/
+out/
+bin/
+run/
+run-data/
+.minecraft/
+mods/
+logs/
+crash-reports/
+*.log
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+node_modules/
+__pycache__/
+
+# Instance-specific bindings, requests, responses and session state
+owner.txt
+owner.uuid
+link/
+*.tmp
+.env
+.env.*
+
+# IDE and OS metadata
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

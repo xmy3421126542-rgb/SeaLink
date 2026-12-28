@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "sealinkmain",
+  "name": "SeaLink Main",
+  "version": "${mod_version}",
+  "description": "Client-side bridge to the local SeaLink CLI.",
+  "license": "All Rights Reserved",
+  "environment": "client",
+  "mixins": ["sealinkmain.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "${minecraft_version}",
+    "java": ">=${java_level}"
+  }
+}

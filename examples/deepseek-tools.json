@@ -1,0 +1,42 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "sealink_read",
+      "description": "Minecraft read-only. Use status for the local heartbeat, ping for live state, hotbar for items, read with [x,y,z], or find with [blockId,radius,limit]. Radius 1..20, limit 1..96 (default 8).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "op": {"type": "string", "enum": ["status", "ping", "read", "hotbar", "find"]},
+          "args": {
+            "type": "array",
+            "items": {"anyOf": [{"type": "number"}, {"type": "string"}]},
+            "maxItems": 3
+          }
+        },
+        "required": ["op"],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "sealink_control",
+      "description": "Only with player consent. look [yaw,pitch], slot [1..9], move [forward/back/left/right/jump,1..20 ticks], place [x,y,z], build [x,y,z,minecraft:id] creative OP. stop ends movement. Verify changes before retrying.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "op": {"type": "string", "enum": ["look", "slot", "move", "place", "build", "stop"]},
+          "args": {
+            "type": "array",
+            "items": {"anyOf": [{"type": "number"}, {"type": "string"}]},
+            "maxItems": 4
+          }
+        },
+        "required": ["op"],
+        "additionalProperties": false
+      }
+    }
+  }
+]
